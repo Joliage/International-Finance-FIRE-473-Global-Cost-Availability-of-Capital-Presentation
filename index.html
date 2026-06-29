@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE 473 · Chapter 13 — Global Cost &amp; Availability of Capital</title>
+<style>
+:root{
+  --azure:#1520A6; --azure-deep:#0C1270; --azure-mid:#2E39C4; --azure-soft:#6E78E0;
+  --azure-tint:#E9EBFB; --azure-tint2:#F4F5FF; --azure-line:#C9CEF0;
+  --gold:#FFC23C; --gold-deep:#E0980F; --gold-soft:#FFE6AC;
+  --ink:#0B1030; --ink2:#2C3360; --slate:#6A7197; --line:#D8DCF1;
+  --paper:#FFFFFF; --cloud:#F6F7FE; --good:#138A5E; --bad:#D6483B;
+  --sans:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;width:100%;overflow:hidden;background:#05071c;}
+.stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(1200px 700px at 18% -10%, rgba(46,57,196,.55), transparent 60%),
+    radial-gradient(900px 600px at 100% 110%, rgba(255,194,60,.10), transparent 55%),
+    linear-gradient(160deg,#0a0f3a 0%,#070a28 55%,#05071c 100%);}
+.deck{position:relative;width:1320px;height:742px;transform-origin:center center;
+  border-radius:18px;overflow:hidden;background:var(--paper);
+  box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);}
+
+/* ---------- slide base ---------- */
+.slide{position:absolute;inset:0;padding:58px 78px 64px;opacity:0;visibility:hidden;
+  transform:translateY(10px) scale(.997);
+  transition:opacity .5s ease,transform .5s ease,visibility 0s linear .5s;
+  display:flex;flex-direction:column;}
+.slide.active{opacity:1;visibility:visible;transform:none;
+  transition:opacity .55s ease,transform .55s ease;}
+.slide.dark{background:linear-gradient(155deg,var(--azure-deep) 0%,var(--azure) 60%,#1A27C0 100%);color:#fff;}
+
+/* ---------- chrome ---------- */
+.chrome{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.badge{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.5px;color:#fff;
+  background:var(--azure);padding:5px 11px;border-radius:7px;flex:none;}
+.dark .badge{background:var(--gold);color:var(--azure-deep);}
+.kicker{font-family:var(--sans);font-size:13.5px;font-weight:700;letter-spacing:2.2px;
+  text-transform:uppercase;color:var(--slate);}
+.dark .kicker{color:var(--gold-soft);}
+.chrome::after{content:'';flex:1;height:1px;background:var(--line);}
+.dark .chrome::after{background:rgba(255,255,255,.18);}
+
+h1.title{font-family:var(--serif);font-size:41px;line-height:1.08;font-weight:700;color:var(--ink);
+  letter-spacing:-.3px;margin-bottom:6px;}
+.dark h1.title{color:#fff;}
+.title .accent{color:var(--azure);} .dark .title .accent{color:var(--gold);}
+.lead{font-family:var(--sans);font-size:19px;line-height:1.5;color:var(--ink2);max-width:1060px;}
+.dark .lead{color:rgba(255,255,255,.9);}
+
+p.body{font-family:var(--sans);font-size:17.5px;line-height:1.55;color:var(--ink2);margin-bottom:12px;}
+.muted{color:var(--slate);} .em{color:var(--azure);font-weight:600;} .dark .em{color:var(--gold);}
+
+/* lists with absolute markers (avoids grid word-stacking) */
+.list{list-style:none;margin:6px 0;}
+.list li{position:relative;padding-left:30px;margin-bottom:11px;font-family:var(--sans);
+  font-size:17px;line-height:1.5;color:var(--ink2);}
+.list li::before{content:'';position:absolute;left:3px;top:8px;width:9px;height:9px;
+  background:var(--gold);transform:rotate(45deg);border-radius:1px;}
+.dark .list li{color:rgba(255,255,255,.9);} 
+.list li b{color:var(--ink);} .dark .list li b{color:#fff;}
+
+/* ---------- layout helpers ---------- */
+.row{display:flex;gap:22px;} .col{flex:1;min-width:0;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.fill{flex:1;min-height:0;}
+.center{display:flex;align-items:center;justify-content:center;}
+
+.card{background:var(--cloud);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card.flat{background:#fff;}
+.card.azure{background:linear-gradient(150deg,var(--azure) 0%,var(--azure-mid) 100%);color:#fff;border:none;}
+.card h3{font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--azure);margin-bottom:10px;}
+.card.azure h3{color:var(--gold);}
+.card p{font-family:var(--sans);font-size:15.5px;line-height:1.5;color:var(--ink2);}
+.card.azure p{color:rgba(255,255,255,.92);}
+
+.callout{border-left:5px solid var(--gold);background:var(--gold-soft);border-radius:0 12px 12px 0;
+  padding:16px 20px;font-family:var(--sans);font-size:16.5px;line-height:1.5;color:#5a4406;}
+.callout b{color:var(--azure-deep);}
+
+.eq{font-family:var(--mono);background:#0c1270;color:#fff;border-radius:12px;padding:18px 22px;
+  font-size:18px;line-height:1.7;letter-spacing:.3px;}
+.eq .v{color:var(--gold);} .eq .o{color:var(--azure-soft);} .eq small{color:rgba(255,255,255,.6);font-size:13px;}
+
+.chip{display:inline-flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:9px 13px;min-width:96px;}
+.chip .k{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--slate);}
+.chip .v{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--azure);}
+
+.stat{text-align:center;} .stat .v{font-family:var(--serif);font-size:42px;font-weight:700;color:var(--azure);line-height:1;}
+.dark .stat .v{color:var(--gold);} .stat .k{font-family:var(--sans);font-size:13px;color:var(--slate);margin-top:6px;letter-spacing:.4px;}
+.dark .stat .k{color:rgba(255,255,255,.7);}
+
+/* ---------- tool framework ---------- */
+.toolbar{display:inline-flex;align-items:center;gap:8px;background:var(--azure-tint);
+  border:1px solid var(--azure-line);color:var(--azure);border-radius:20px;padding:5px 14px;
+  font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:14px;}
+.toolbar .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(255,194,60,.3);}
+.tool{display:grid;gap:20px;flex:1;min-height:0;grid-template-rows:minmax(0,1fr);}
+.tool.split{grid-template-columns:430px 1fr;}
+.tool.split.wide{grid-template-columns:380px 1fr;}
+.panel{background:var(--cloud);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  display:flex;flex-direction:column;min-height:0;}
+.panel.viz{background:#0c1270;border-color:#0c1270;}
+.panel-h{font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+  color:var(--azure);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.panel.viz .panel-h{color:var(--gold-soft);}
+
+.ctrl{margin-bottom:15px;}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+.ctrl.sm{margin-bottom:11px;}
+.ctrl.sm .ctrl-top label{font-size:13px;}
+.ctrl.sm .ctrl-top .val{font-size:14px;min-width:50px;padding:0 7px;}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+.ctrl-top label{font-family:var(--sans);font-size:14.5px;font-weight:600;color:var(--ink2);}
+.ctrl-top .val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--azure);
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 9px;min-width:62px;text-align:right;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+  background:linear-gradient(90deg,var(--azure) var(--p,50%),#d7dbf3 var(--p,50%));outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:3px solid var(--azure);cursor:pointer;box-shadow:0 2px 6px rgba(21,32,166,.35);margin-top:0;}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--azure);cursor:pointer;}
+
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.btn{font-family:var(--sans);font-size:13.5px;font-weight:700;color:var(--azure);background:#fff;
+  border:1.5px solid var(--azure-line);border-radius:9px;padding:8px 14px;cursor:pointer;transition:all .18s;}
+.btn:hover{border-color:var(--azure);background:var(--azure-tint);}
+.btn.on{background:var(--azure);color:#fff;border-color:var(--azure);}
+.btn.gold{color:var(--gold-deep);border-color:var(--gold);} .btn.gold.on{background:var(--gold);color:var(--azure-deep);}
+
+.readout{display:grid;gap:10px;margin-top:auto;}
+.ro-line{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#fff;
+  border:1px solid var(--line);border-radius:10px;}
+.ro-line .k{font-family:var(--sans);font-size:14px;color:var(--ink2);font-weight:600;}
+.ro-line .v{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--azure);}
+.ro-line.big{background:linear-gradient(150deg,var(--azure) 0%,var(--azure-mid) 100%);border:none;}
+.ro-line.big .k{color:var(--gold-soft);font-weight:700;} .ro-line.big .v{color:#fff;font-size:24px;}
+.ro-line.good .v{color:var(--good);} .ro-line.bad .v{color:var(--bad);}
+
+canvas{display:block;width:100%;height:100%;}
+.viz-wrap{position:relative;flex:1;min-height:0;}
+
+.note{font-family:var(--sans);font-size:12.5px;color:var(--slate);font-style:italic;margin-top:10px;}
+.panel.viz .note{color:rgba(255,255,255,.55);}
+
+/* ---------- section divider ---------- */
+.divider{justify-content:center;}
+.divider .sec-num{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:6px;color:var(--gold);margin-bottom:14px;}
+.divider .sec-title{font-family:var(--serif);font-size:64px;font-weight:700;line-height:1.05;color:#fff;letter-spacing:-1px;max-width:980px;}
+.divider .sec-sub{font-family:var(--sans);font-size:20px;line-height:1.5;color:rgba(255,255,255,.82);margin-top:20px;max-width:820px;}
+.divider .sec-rule{width:80px;height:4px;background:var(--gold);border-radius:4px;margin:26px 0 0;}
+
+/* ---------- title slide ---------- */
+.cover{justify-content:center;padding:70px 86px;}
+.cover .course{font-family:var(--sans);font-size:15px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+.cover h1{font-family:var(--serif);font-size:74px;line-height:1.02;font-weight:700;color:#fff;letter-spacing:-1.5px;max-width:1040px;}
+.cover .ch{font-family:var(--mono);font-size:120px;font-weight:700;color:rgba(255,255,255,.08);position:absolute;top:34px;right:70px;line-height:1;}
+.cover .sub{font-family:var(--sans);font-size:21px;line-height:1.5;color:rgba(255,255,255,.85);margin-top:24px;max-width:840px;}
+.cover .meta{display:flex;gap:30px;margin-top:40px;}
+.cover .meta div{font-family:var(--sans);font-size:14.5px;color:rgba(255,255,255,.72);}
+.cover .meta b{display:block;color:var(--gold);font-size:13px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:4px;}
+
+/* ---------- progress + nav ---------- */
+.progress{position:absolute;top:0;left:0;height:4px;background:var(--gold);z-index:40;transition:width .4s ease;}
+.nav{position:absolute;bottom:18px;right:24px;display:flex;align-items:center;gap:12px;z-index:40;}
+.nav button{font-family:var(--sans);width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.92);color:var(--azure);font-size:18px;cursor:pointer;transition:all .18s;display:grid;place-items:center;}
+.nav button:hover{background:var(--azure);color:#fff;border-color:var(--azure);}
+.slide.dark ~ .nav button,.nav.on-dark button{}
+.counter{position:absolute;bottom:24px;left:30px;font-family:var(--mono);font-size:13px;color:var(--slate);z-index:40;letter-spacing:1px;}
+.counter b{color:var(--azure);font-size:15px;}
+#deck.dark-slide .counter{color:rgba(255,255,255,.6);}
+#deck.dark-slide .counter b{color:var(--gold);}
+#deck.dark-slide .hint{color:rgba(255,255,255,.5);}
+#deck.dark-slide .nav button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);}
+#deck.dark-slide .nav button:hover{background:var(--gold);color:var(--azure-deep);border-color:var(--gold);}
+.hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-family:var(--sans);
+  font-size:12px;color:var(--slate);z-index:40;letter-spacing:.5px;opacity:.85;}
+.brandbar{position:absolute;bottom:0;left:0;width:100%;height:6px;
+  background:linear-gradient(90deg,var(--azure) 0%,var(--azure-mid) 50%,var(--gold) 100%);z-index:5;}
+
+.tag{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.6px;
+  padding:3px 9px;border-radius:6px;background:var(--azure-tint);color:var(--azure);}
+.tag.gold{background:var(--gold-soft);color:var(--gold-deep);}
+.tag.green{background:#d9f3e8;color:var(--good);} .tag.red{background:#fbe2df;color:var(--bad);}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;}
+.legend span{font-family:var(--sans);font-size:13px;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:7px;}
+.legend i{width:14px;height:4px;border-radius:3px;display:inline-block;}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="deck" id="deck">
+<div class="progress" id="progress"></div>
+<!-- 1 COVER -->
+<section class="slide dark cover active">
+  <div class="ch">13</div>
+  <div class="course">FIRE 473 · International Finance</div>
+  <h1>Global Cost &amp; Availability of Capital</h1>
+  <div class="sub">How firms tap global capital markets to <b style="color:#fff">lower their cost of capital</b> and <b style="color:#fff">expand its availability</b> — and whether global capital is really cheaper.</div>
+  <div class="meta">
+    <div><b>Textbook</b>Eiteman · Stonehill · Moffett<br>Multinational Business Finance, 16e</div>
+    <div><b>Chapter</b>13 — Financing the Global Firm</div>
+    <div><b>Live cases</b>Aidan · Nestlé · Novo Industri · Saudi Aramco</div>
+  </div>
+</section>
+
+<!-- 2 LEARNING OBJECTIVES -->
+<section class="slide">
+  <div class="chrome"><span class="badge">CH 13</span><span class="kicker">Learning Objectives</span></div>
+  <h1 class="title">What you'll be able to do</h1>
+  <div class="grid2" style="margin-top:14px;gap:16px;">
+    <div class="card"><h3>13.1 · Strategy</h3><p>Explore how corporate strategy and financial globalization align so a firm can escape an illiquid or segmented home market.</p></div>
+    <div class="card"><h3>13.2 · Portfolio Theory</h3><p>Examine how international portfolio theory and diversification reshape a firm's global cost of capital.</p></div>
+    <div class="card"><h3>13.3 · Investors</h3><p>Describe how international portfolio investors drive both the cost <i>and</i> the availability of capital.</p></div>
+    <div class="card"><h3>13.4 · MNE vs Domestic</h3><p>Compare the weighted average cost of capital of an MNE against its purely domestic counterpart.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>13.5 · The seminal case —</b> analyze how <b>Novo Industri A/S</b> internationalized its cost and availability of capital, then apply the lesson to <b>The Recapitalization of Saudi Aramco</b>.</div>
+</section>
+
+<!-- 3 ROADMAP -->
+<section class="slide">
+  <div class="chrome"><span class="badge">CH 13</span><span class="kicker">The Central Questions</span></div>
+  <h1 class="title">Three questions drive the whole chapter</h1>
+  <div class="row" style="margin-top:18px;gap:18px;">
+    <div class="card azure col"><h3>Can firms?</h3><p style="font-size:17px;">Can a firm reach beyond its home market for new and cheaper sources of long-term debt and equity?</p></div>
+    <div class="card col"><h3 style="color:var(--azure)">Why should they?</h3><p style="font-size:17px;">A lower cost of capital lets a firm accept more positive-NPV projects and invest more in growth.</p></div>
+    <div class="card col" style="background:var(--gold-soft);border-color:var(--gold)"><h3 style="color:var(--gold-deep)">Is global cheaper?</h3><p style="font-size:17px;color:#5a4406">The theory says yes — but the empirical evidence will surprise you. That's the chapter's paradox.</p></div>
+  </div>
+  <div class="eq" style="margin-top:22px;">This deck pairs every concept with a <span class="v">live tool</span> you can run right here — drag a slider, watch the finance respond. <small>No spreadsheet, no code. Use ← → to move between slides.</small></div>
+</section>
+
+<!-- 4 SECTION 13.1 -->
+<section class="slide dark divider">
+  <div class="sec-num">13 · 1</div>
+  <div class="sec-title">Financial Globalization &amp; Strategy</div>
+  <div class="sec-sub">When a home capital market is illiquid or segmented, a firm pays too much for capital — and can't raise enough of it. A deliberate strategy can change that.</div>
+  <div class="sec-rule"></div>
+</section>
+
+<!-- 5 WHY COST MATTERS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Why the cost of capital matters</span></div>
+  <h1 class="title">A high cost of capital is a competitive disadvantage</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>A firm stuck in a <b>highly illiquid</b> home market faces a relatively <b>high cost of capital</b> and <b>limited availability</b> — weakening it both abroad and against foreign firms entering its home turf.</li>
+        <li>This traps firms in <b>emerging markets</b>, firms <b>too small</b> for national securities markets, and many <b>family-owned</b> firms that opt out of public markets.</li>
+        <li>A market is <b>segmented</b> when the required return on its securities differs from that on comparable-risk securities traded elsewhere.</li>
+        <li>Causes: excessive regulation, political risk, FX risk, weak transparency, asymmetric information, cronyism, insider trading.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 380px;">
+      <div class="card azure" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
+        <p style="font-family:var(--serif);font-size:23px;line-height:1.4;color:#fff;font-style:italic;">"Capital must be propelled by self-interest; it cannot be enticed by benevolence."</p>
+        <p style="margin-top:14px;color:var(--gold);font-weight:700;">— Walter Bagehot, 1826–1877</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 DIMENSIONS (Exhibit 13.1) -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Exhibit 13.1 · The Strategy Map</span></div>
+  <h1 class="title">Two dimensions: <span class="accent">market access</span> &amp; <span class="accent">liquidity</span></h1>
+  <div class="grid2" style="margin-top:14px;gap:18px;">
+    <div class="card" style="border:2px solid var(--bad);background:#fdf0ef;">
+      <h3 style="color:var(--bad)">Local market access · trapped</h3>
+      <ul class="list" style="margin-top:4px;">
+        <li><b>Firm-specific:</b> securities appeal only to domestic investors.</li>
+        <li><b>Liquidity:</b> illiquid home market, limited international participation.</li>
+        <li><b>Pricing:</b> shares priced by domestic standards in a segmented market.</li>
+        <li><b>Result:</b> higher cost, scarce capital.</li>
+      </ul>
+    </div>
+    <div class="card" style="border:2px solid var(--good);background:#eefaf4;">
+      <h3 style="color:var(--good)">Global market access · the goal</h3>
+      <ul class="list" style="margin-top:4px;">
+        <li><b>Firm-specific:</b> securities appeal to international portfolio investors.</li>
+        <li><b>Liquidity:</b> highly liquid market, broad international participation.</li>
+        <li><b>Pricing:</b> shares priced by international standards.</li>
+        <li><b>Result:</b> lower cost, abundant capital.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>The strategy —</b> move your firm from the left column to the right by attracting international investors and raising capital where markets are deep.</div>
+</section>
+
+<!-- 7 WACC FORMULA -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">The core equation</span></div>
+  <h1 class="title">Weighted Average Cost of Capital (WACC)</h1>
+  <div class="eq" style="margin-top:16px;font-size:22px;">
+    k<sub>WACC</sub> &nbsp;=&nbsp; <span class="v">k<sub>e</sub></span><span class="o">·</span>(E/V) &nbsp;<span class="o">+</span>&nbsp; <span class="v">k<sub>d</sub></span>(1<span class="o">−</span>t)<span class="o">·</span>(D/V)
+  </div>
+  <div class="grid3" style="margin-top:20px;">
+    <div class="card flat"><h3>The equity side</h3><p><b>k<sub>e</sub></b> = risk-adjusted cost of equity. <b>E/V</b> = equity as a share of total firm value.</p></div>
+    <div class="card flat"><h3>The debt side</h3><p><b>k<sub>d</sub></b> = before-tax cost of debt. <b>(1−t)</b> shields debt with the tax deduction. <b>D/V</b> = debt weight.</p></div>
+    <div class="card flat"><h3>The blend</h3><p>Combine equity and debt costs in proportion to the firm's <b>optimal capital structure</b>. V = D + E.</p></div>
+  </div>
+  <p class="body muted" style="margin-top:18px;">WACC is the firm's hurdle rate for new projects in the same risk class. A project of different risk needs its own project-specific discount rate.</p>
+</section>
+
+<!-- 8 TOOL 1: WACC STUDIO -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Interactive Tool 1</span></div>
+  <div class="toolbar"><span class="dot"></span>WACC Studio</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Set the inputs</div>
+      <div class="ctrl"><div class="ctrl-top"><label>Cost of equity · k<sub>e</sub></label><span class="val" id="t1keV">10.0%</span></div><input type="range" id="t1ke" min="2" max="25" step="0.1" value="10"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Before-tax cost of debt · k<sub>d</sub></label><span class="val" id="t1kdV">8.0%</span></div><input type="range" id="t1kd" min="1" max="18" step="0.1" value="8"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Marginal tax rate · t</label><span class="val" id="t1taxV">35%</span></div><input type="range" id="t1tax" min="0" max="50" step="1" value="35"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Equity weight · E/V <span style="color:var(--slate);font-weight:400">(debt = <span id="t1dvV">40</span>%)</span></label><span class="val" id="t1evV">60%</span></div><input type="range" id="t1ev" min="0" max="100" step="1" value="60"></div>
+      <div class="readout">
+        <div class="ro-line"><span class="k">After-tax cost of debt</span><span class="v" id="t1atd">5.20%</span></div>
+        <div class="ro-line big"><span class="k">Weighted average cost of capital</span><span class="v" id="t1wacc">8.08%</span></div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">How the blend forms <span style="font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;">drag any slider</span></div>
+      <div class="viz-wrap"><canvas id="t1canvas"></canvas></div>
+      <div class="legend"><span><i style="background:var(--azure-soft)"></i>Equity contribution</span><span><i style="background:var(--gold)"></i>Debt contribution (after tax)</span></div>
+      <div class="note">Preloaded with the Aidan example from the chapter: k<sub>e</sub>=10%, k<sub>d</sub>=8%, t=35%, 60/40 → WACC = 8.08%.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 COST OF EQUITY CAPM -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Cost of equity</span></div>
+  <h1 class="title">CAPM: the price of bearing market risk</h1>
+  <div class="eq" style="margin-top:14px;font-size:22px;">
+    k<sub>e</sub> &nbsp;=&nbsp; <span class="v">k<sub>rf</sub></span> &nbsp;<span class="o">+</span>&nbsp; <span class="v">β<sub>j</sub></span><span class="o">·</span>(<span class="v">k<sub>m</sub></span> <span class="o">−</span> k<sub>rf</sub>)
+  </div>
+  <div class="row" style="margin-top:18px;">
+    <div class="col">
+      <ul class="list">
+        <li><b>k<sub>rf</sub></b> — the risk-free rate (e.g., a government Treasury bond).</li>
+        <li><b>(k<sub>m</sub> − k<sub>rf</sub>)</b> — the <b>equity risk premium</b>: the extra return the market demands over the risk-free rate.</li>
+        <li><b>β<sub>j</sub></b> — the firm's <b>systematic risk</b>: how much of that premium applies to <i>this</i> firm.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 360px;">
+      <div class="card"><h3>The catch</h3><p>CAPM should be <b>forward-looking</b> — what returns will do next. But beta is always estimated from the <b>past</b>. If a stock's return falls short of its CAPM expectation, investors pull their capital out.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 TOOL 2: CAPM / SML -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Interactive Tool 2</span></div>
+  <div class="toolbar"><span class="dot"></span>CAPM &amp; the Security Market Line</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Build the cost of equity</div>
+      <div class="ctrl"><div class="ctrl-top"><label>Risk-free rate · k<sub>rf</sub></label><span class="val" id="t2krfV">4.0%</span></div><input type="range" id="t2krf" min="0" max="8" step="0.1" value="4"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Market return · k<sub>m</sub></label><span class="val" id="t2kmV">9.0%</span></div><input type="range" id="t2km" min="5" max="16" step="0.1" value="9"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Firm beta · β</label><span class="val" id="t2betaV">1.20</span></div><input type="range" id="t2beta" min="0" max="2.5" step="0.05" value="1.2"></div>
+      <div class="readout">
+        <div class="ro-line"><span class="k">Equity risk premium (k<sub>m</sub>−k<sub>rf</sub>)</span><span class="v" id="t2erp">5.00%</span></div>
+        <div class="ro-line"><span class="k">Firm's risk premium · β·(k<sub>m</sub>−k<sub>rf</sub>)</span><span class="v" id="t2frp">6.00%</span></div>
+        <div class="ro-line big"><span class="k">Cost of equity · k<sub>e</sub></span><span class="v" id="t2ke">10.00%</span></div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Security Market Line</div>
+      <div class="viz-wrap"><canvas id="t2canvas"></canvas></div>
+      <div class="note">The line runs from the risk-free rate (β=0) through the market (β=1). Your firm sits at its beta — drag β past 1.0 to see why volatile firms cost more.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 BETA -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Systematic risk</span></div>
+  <h1 class="title">Beta: how a firm moves with the market</h1>
+  <div class="eq" style="margin-top:14px;font-size:22px;">β<sub>j</sub> &nbsp;=&nbsp; <span class="v">ρ<sub>jm</sub></span> <span class="o">·</span> ( <span class="v">σ<sub>j</sub></span> / <span class="v">σ<sub>m</sub></span> ) &nbsp;&nbsp;<small>correlation × relative volatility</small></div>
+  <div class="grid3" style="margin-top:20px;">
+    <div class="card flat" style="border-top:4px solid var(--good)"><h3 style="color:var(--good)">β &lt; 1.0</h3><p>Returns are <b>less volatile</b> than the market. Defensive.</p></div>
+    <div class="card flat" style="border-top:4px solid var(--azure)"><h3>β = 1.0</h3><p>Returns <b>move with</b> the market. A fully diversified domestic portfolio.</p></div>
+    <div class="card flat" style="border-top:4px solid var(--bad)"><h3 style="color:var(--bad)">β &gt; 1.0</h3><p>Returns are <b>more volatile</b> — riskier than the market.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>Total risk = systematic + unsystematic.</b> Diversification erases the unsystematic part; only systematic risk (beta) is priced.</div>
+</section>
+
+<!-- 12 TOOL 3: BETA BUILDER -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Interactive Tool 3</span></div>
+  <div class="toolbar"><span class="dot"></span>Beta Builder</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Decompose beta</div>
+      <div class="ctrl"><div class="ctrl-top"><label>Correlation with market · ρ</label><span class="val" id="t3rhoV">0.70</span></div><input type="range" id="t3rho" min="0" max="1" step="0.01" value="0.7"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Firm volatility · σ<sub>j</sub></label><span class="val" id="t3sjV">20%</span></div><input type="range" id="t3sj" min="5" max="50" step="1" value="20"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Market volatility · σ<sub>m</sub></label><span class="val" id="t3smV">15%</span></div><input type="range" id="t3sm" min="5" max="30" step="1" value="15"></div>
+      <div class="readout">
+        <div class="ro-line big"><span class="k">Resulting beta · β</span><span class="v" id="t3beta">0.93</span></div>
+        <div class="ro-line"><span class="k" id="t3interp" style="font-weight:700;color:var(--azure)">Slightly defensive</span><span class="v" id="t3tag">●</span></div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Volatility &amp; co-movement</div>
+      <div class="viz-wrap"><canvas id="t3canvas"></canvas></div>
+      <div class="note">Two firms with identical volatility can have very different betas — correlation decides how much of that swing is <i>market</i> risk. Lowering ρ (as global diversification does) pulls beta down.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 COST OF DEBT -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.1</span><span class="kicker">Cost of debt</span></div>
+  <h1 class="title">The cheaper, tax-favored side of the blend</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>Firms borrow as <b>bank loans</b> (the most common form) or as <b>notes and bonds</b> sold to debt markets.</li>
+        <li>Measure it by forecasting interest rates, weighting each class of debt by its proportion, and averaging.</li>
+        <li>Convert the before-tax average to after-tax: <b>k<sub>d</sub>(1−t)</b> — interest is tax-deductible.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 420px;">
+      <div class="eq" style="font-size:19px;">k<sub>d</sub>(1<span class="o">−</span>t) &nbsp;=&nbsp; 8.00% <span class="o">×</span> (1<span class="o">−</span>0.35) <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = 8.00% <span class="o">×</span> 0.65 = <span class="v">5.20%</span><br><small>Aidan's cost of debt, after Ireland's 35% tax rate</small></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>Whole-firm vs project —</b> use WACC when a new project shares the firm's risk class; use a project-specific rate when business or financial risk differs.</div>
+</section>
+<!-- 14 SECTION 13.2 -->
+<section class="slide dark divider">
+  <div class="sec-num">13 · 2</div>
+  <div class="sec-title">International Portfolio Theory &amp; Diversification</div>
+  <div class="sec-sub">The benefit of raising capital globally rests on a single idea from portfolio theory: securities that don't move together reduce risk for any given level of return.</div>
+  <div class="sec-rule"></div>
+</section>
+
+<!-- 15 PORTFOLIO RISK REDUCTION -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Portfolio risk reduction</span></div>
+  <h1 class="title">Adding stocks erases the risk you're not paid for</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>As you add securities, portfolio risk <b>falls rapidly at first</b>, then flattens toward the <b>systematic risk</b> of the market itself.</li>
+        <li><b>Total risk = systematic (market) + unsystematic (individual).</b> Diversification removes the unsystematic part; the systematic part is unchanged.</li>
+        <li>A fully diversified <b>domestic</b> portfolio has β = 1.0.</li>
+        <li>Add <b>foreign</b> securities and the floor drops further — international returns aren't perfectly correlated with home returns, so the portfolio's market risk falls below 1.0.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 340px;">
+      <div class="card azure" style="height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;">
+        <div class="stat"><div class="v" style="color:var(--gold)">27%</div><div class="k">systematic floor · U.S.-only portfolio</div></div>
+        <div style="height:18px"></div>
+        <div class="stat"><div class="v" style="color:var(--gold)">12%</div><div class="k">systematic floor · internationally diversified</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 TOOL 4: DIVERSIFICATION SIMULATOR -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Interactive Tool 4</span></div>
+  <div class="toolbar"><span class="dot"></span>Diversification Simulator · Exhibit 13.2</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Grow the portfolio</div>
+      <div class="ctrl"><div class="ctrl-top"><label>Number of stocks held</label><span class="val" id="t4nV">1</span></div><input type="range" id="t4n" min="1" max="50" step="1" value="1"></div>
+      <div class="btnrow"><button class="btn gold on" id="t4tg">International curve: ON</button></div>
+      <div class="readout">
+        <div class="ro-line"><span class="k">Risk · U.S.-only portfolio</span><span class="v" id="t4dom">100%</span></div>
+        <div class="ro-line"><span class="k">Risk · internationally diversified</span><span class="v" id="t4intl">100%</span></div>
+        <div class="ro-line big"><span class="k">Extra risk removed by going global</span><span class="v" id="t4save">0.0%</span></div>
+      </div>
+      <div class="note" style="color:var(--slate)">Risk is shown as a % of a single stock's total risk. Drag toward 50 stocks and watch each curve settle onto its systematic floor.</div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Risk vs. number of stocks</div>
+      <div class="viz-wrap"><canvas id="t4canvas"></canvas></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>U.S. stocks (floor 27%)</span><span><i style="background:#5cc8ff"></i>International stocks (floor 12%)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 FX RISK IN PORTFOLIOS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Foreign exchange risk</span></div>
+  <h1 class="title">Buy a foreign share, and you buy <span class="accent">two assets</span></h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>International diversification follows the same principle — combine less-than-perfectly-correlated assets to cut total risk, while reaching a <b>larger pool</b> of investments.</li>
+        <li>But it's also different: buying a foreign security usually means acquiring a <b>foreign-currency-denominated asset</b>.</li>
+        <li>So you hold <b>two things in returns and risk</b>: the currency of denomination <i>and</i> the asset bought with it.</li>
+        <li>Currency risk can even <b>change the correlations</b> between markets — creating new diversification possibilities.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 360px;">
+      <div class="eq" style="font-size:19px;">R<sub>$</sub> &nbsp;=&nbsp; [ (1 <span class="o">+</span> r<sub>currency</sub>) <span class="o">×</span> (1 <span class="o">+</span> r<sub>shares</sub>) ] <span class="o">−</span> 1<br><br><small>Total home-currency return blends the currency move and the share move — including a small interaction between them.</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 TOKYO EXAMPLE -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Worked example · Tokyo Stock Exchange</span></div>
+  <h1 class="title">A $1,000,000 round trip into Tokyo</h1>
+  <div class="grid3" style="margin-top:14px;gap:14px;">
+    <div class="card flat"><h3>1 · Convert in</h3><p>$1,000,000 at ¥130.00/$ becomes <b>¥130,000,000</b>.</p></div>
+    <div class="card flat"><h3>2 · Buy shares</h3><p>At ¥20,000/share, that buys <b>6,500 shares</b>, held for one year.</p></div>
+    <div class="card flat"><h3>3 · Sell shares</h3><p>Price rises to ¥25,000/share → <b>¥162,500,000</b> (+25%).</p></div>
+    <div class="card flat"><h3>4 · Convert out</h3><p>The yen has firmed to ¥125.00/$ → <b>$1,300,000</b>.</p></div>
+    <div class="card azure"><h3 style="color:var(--gold)">Total return</h3><p style="font-size:20px;color:#fff;font-weight:700">+30.00%</p><p style="color:rgba(255,255,255,.85)">Shares +25%, yen +4%.</p></div>
+    <div class="card flat" style="border:2px solid var(--gold)"><h3 style="color:var(--gold-deep)">The math</h3><p>(1.04)(1.25) − 1 = <b>0.30</b></p></div>
+  </div>
+  <div class="callout" style="margin-top:16px;"><b>Why not just 25% + 4% = 29%? —</b> there's a 1% interaction term: the currency gain applies to the <i>grown</i> share value too. The next tool lets you see it.</div>
+</section>
+
+<!-- 19 TOOL 5: TWO-ASSET DECOMPOSER -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Interactive Tool 5</span></div>
+  <div class="toolbar"><span class="dot"></span>Two-Asset Return Decomposer</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Your foreign investment</div>
+      <div class="ctrl"><div class="ctrl-top"><label>Local share-price change · r<sub>shares</sub></label><span class="val" id="t5shV">+25%</span></div><input type="range" id="t5sh" min="-30" max="50" step="1" value="25"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Currency change vs. home · r<sub>currency</sub></label><span class="val" id="t5curV">+4%</span></div><input type="range" id="t5cur" min="-20" max="20" step="0.5" value="4"></div>
+      <div class="readout">
+        <div class="ro-line"><span class="k">Share component</span><span class="v" id="t5share">+25.0%</span></div>
+        <div class="ro-line"><span class="k">Currency component</span><span class="v" id="t5curr">+4.0%</span></div>
+        <div class="ro-line"><span class="k">Interaction (currency × shares)</span><span class="v" id="t5int">+1.0%</span></div>
+        <div class="ro-line big"><span class="k">Total home-currency return · R<sub>$</sub></span><span class="v" id="t5total">+30.0%</span></div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Return waterfall</div>
+      <div class="viz-wrap"><canvas id="t5canvas"></canvas></div>
+      <div class="note">Push the currency negative while shares stay positive: a winning stock can still lose money once translated home. That's foreign exchange risk in one picture.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ICAPM -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">International CAPM</span></div>
+  <h1 class="title">ICAPM: redefine the <span class="accent">market</span>, recalculate the <span class="accent">beta</span></h1>
+  <div class="eq" style="margin-top:14px;font-size:21px;">k<sub>e</sub><sup>global</sup> &nbsp;=&nbsp; <span class="v">k<sub>rf</sub><sup>g</sup></span> &nbsp;<span class="o">+</span>&nbsp; <span class="v">β<sub>j</sub><sup>g</sup></span> <span class="o">·</span> ( <span class="v">k<sub>m</sub><sup>g</sup></span> <span class="o">−</span> k<sub>rf</sub><sup>g</sup> )</div>
+  <div class="grid3" style="margin-top:20px;">
+    <div class="card flat"><h3>Risk-free rate</h3><p><b>May not change.</b> A U.S. Treasury can stay the risk-free anchor for a U.S. investor, domestic or global.</p></div>
+    <div class="card flat"><h3>Market return</h3><p><b>Will change.</b> It now reflects expected returns on a <i>global</i> portfolio, not a domestic index.</p></div>
+    <div class="card flat"><h3>Firm beta</h3><p><b>Will change</b> — measured against a larger global portfolio. Whether it rises or falls <i>depends</i>.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>The "global" portfolio, not the "world" portfolio —</b> some markets remain restricted, so investors hold what's actually <i>available</i> to them.</div>
+</section>
+
+<!-- 21 AIDAN -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Worked example · Aidan</span></div>
+  <h1 class="title">Same firm, two views of its cost of capital</h1>
+  <div class="grid2" style="margin-top:14px;gap:18px;">
+    <div class="card" style="border:2px solid var(--slate)">
+      <h3 style="color:var(--slate)">Domestic CAPM · Irish investor</h3>
+      <ul class="list" style="margin-top:4px;">
+        <li>k<sub>rf</sub> = 4%, k<sub>m</sub> = 9%, β = <b>1.2</b> → k<sub>e</sub> = <b>10.0%</b></li>
+        <li>k<sub>d</sub>(1−t) = 8%(0.65) = 5.20%; structure 60/40</li>
+        <li>WACC = 10%(.6) + 5.2%(.4) = <b>8.08%</b></li>
+      </ul>
+    </div>
+    <div class="card" style="border:2px solid var(--good);background:#eefaf4">
+      <h3 style="color:var(--good)">ICAPM · globally diversified investors</h3>
+      <ul class="list" style="margin-top:4px;">
+        <li>Over 40% of shares held abroad; listed in London &amp; Tokyo</li>
+        <li>Global β = <b>0.90</b>, global k<sub>m</sub> = 8% → k<sub>e</sub> = <b>7.60%</b></li>
+        <li>WACC = 7.6%(.6) + 5.2%(.4) = <b>6.64%</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>1.44 percentage points cheaper.</b> The key to holding that advantage is attracting and keeping the international portfolio investors who own the stock.</div>
+</section>
+
+<!-- 22 TOOL 6: CAPM vs ICAPM LAB -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Interactive Tool 6</span></div>
+  <div class="toolbar"><span class="dot"></span>CAPM vs. ICAPM Lab</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Inputs</div>
+      <div style="font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--slate);text-transform:uppercase;margin:0 0 8px;">Shared by both views</div>
+      <div class="cg">
+        <div class="ctrl sm"><div class="ctrl-top"><label>k<sub>rf</sub></label><span class="val" id="t6krfV">4.0%</span></div><input type="range" id="t6krf" min="0" max="8" step="0.1" value="4"></div>
+        <div class="ctrl sm"><div class="ctrl-top"><label>k<sub>d</sub></label><span class="val" id="t6kdV">8.0%</span></div><input type="range" id="t6kd" min="1" max="16" step="0.1" value="8"></div>
+        <div class="ctrl sm"><div class="ctrl-top"><label>tax t</label><span class="val" id="t6taxV">35%</span></div><input type="range" id="t6tax" min="0" max="50" step="1" value="35"></div>
+        <div class="ctrl sm"><div class="ctrl-top"><label>E/V</label><span class="val" id="t6evV">60%</span></div><input type="range" id="t6ev" min="0" max="100" step="1" value="60"></div>
+      </div>
+      <div class="cg" style="margin-top:4px;">
+        <div>
+          <div style="font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--slate);text-transform:uppercase;margin:6px 0 8px;">Domestic</div>
+          <div class="ctrl sm"><div class="ctrl-top"><label>β</label><span class="val" id="t6bdV">1.20</span></div><input type="range" id="t6bd" min="0" max="2.5" step="0.05" value="1.2"></div>
+          <div class="ctrl sm"><div class="ctrl-top"><label>k<sub>m</sub></label><span class="val" id="t6kmdV">9.0%</span></div><input type="range" id="t6kmd" min="5" max="16" step="0.1" value="9"></div>
+        </div>
+        <div>
+          <div style="font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--good);text-transform:uppercase;margin:6px 0 8px;">Global</div>
+          <div class="ctrl sm"><div class="ctrl-top"><label>β<sup>g</sup></label><span class="val" id="t6bgV">0.90</span></div><input type="range" id="t6bg" min="0" max="2.5" step="0.05" value="0.9"></div>
+          <div class="ctrl sm"><div class="ctrl-top"><label>k<sub>m</sub><sup>g</sup></label><span class="val" id="t6kmgV">8.0%</span></div><input type="range" id="t6kmg" min="5" max="16" step="0.1" value="8"></div>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro-line big"><span class="k">Savings from going global</span><span class="v" id="t6save">1.44%</span></div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Domestic WACC vs. global WACC</div>
+      <div class="viz-wrap"><canvas id="t6canvas"></canvas></div>
+      <div class="note">Preloaded with Aidan: WACC falls from 8.08% to 6.64%. Make the global beta <i>higher</i> than the domestic beta and watch the advantage vanish — globalization doesn't always help.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 NESTLE -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">ICAPM considerations · Nestlé</span></div>
+  <h1 class="title">When the two views nearly cancel out</h1>
+  <div class="grid2" style="margin-top:14px;gap:18px;">
+    <div class="card">
+      <h3>Domestic portfolio · Swiss investor</h3>
+      <p style="font-family:var(--mono);font-size:15px;line-height:1.9;color:var(--ink2)">k<sub>rf</sub> = 3.3% &nbsp; k<sub>m</sub> = 10.2% &nbsp; β = 0.885<br>k<sub>e</sub> = 3.3 + 0.885(10.2 − 3.3) = <b style="color:var(--azure)">9.4065%</b></p>
+    </div>
+    <div class="card">
+      <h3>Global portfolio · Swiss investor</h3>
+      <p style="font-family:var(--mono);font-size:15px;line-height:1.9;color:var(--ink2)">k<sub>rf</sub> = 3.3% &nbsp; k<sub>m</sub> = 13.7% &nbsp; β = 0.585<br>k<sub>e</sub> = 3.3 + 0.585(13.7 − 3.3) = <b style="color:var(--azure)">9.3840%</b></p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>Only 2 basis points apart —</b> yet the market return jumped 3.5 points and beta fell sharply. Small changes <i>could</i> easily have swung the answer by hundreds of basis points. The proper portfolio definition matters enormously.</div>
+</section>
+
+<!-- 24 GLOBAL BETAS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Global betas</span></div>
+  <h1 class="title">Going global doesn't always <span class="accent">lower</span> beta</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>Nestlé's beta <b>fell</b> against a global portfolio — but that's not a law.</li>
+        <li>Depending on the firm, its business line, its home country, and its industry, a <b>global beta can rise or fall</b>.</li>
+        <li>It comes down to <b>empirical analysis</b>, not a preconceived notion that bigger markets always mean lower correlation.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 400px;">
+      <div class="card azure" style="height:100%">
+        <h3 style="color:var(--gold)">Petrobras · Brazil's oil major</h3>
+        <p style="color:#fff;font-size:16px">Listed in São Paulo and New York, operating in a global oil market priced in U.S. dollars.</p>
+        <div class="row" style="margin-top:16px;gap:14px;">
+          <div class="stat" style="flex:1"><div class="v" style="color:#fff">1.3</div><div class="k">domestic / home beta</div></div>
+          <div class="stat" style="flex:1"><div class="v" style="color:var(--gold)">1.7</div><div class="k">global beta — <b style="color:#fff">higher</b></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 EQUITY RISK PREMIUMS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Equity risk premiums</span></div>
+  <h1 class="title">The most controversial number in the formula</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>The equity risk premium (k<sub>m</sub> − k<sub>rf</sub>) is the return investors demand <b>over and above riskless debt</b>.</li>
+        <li>It should be <b>forward-looking</b> — but practitioners build it from <b>historical evidence</b>.</li>
+        <li>A 1900–2002 study of 16 developed countries found big differences: <b>Italy 10.3%</b> (highest), Germany 9.4%, Japan 9.3%, <b>Denmark 3.8%</b> (lowest).</li>
+        <li>Premiums also differ by currency and country. KPMG now recommends a single <b>6.75%</b> for highly industrialized markets.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 320px;">
+      <div class="callout" style="height:100%;display:flex;align-items:center;border-left-width:5px"><div><b>Why it matters:</b> a firm with a limited capital budget must accept or reject investments every year. Mis-estimate the equity premium and you mis-estimate every project's NPV.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 TOOL 7: ERP EXPLORER -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.2</span><span class="kicker">Interactive Tool 7</span></div>
+  <div class="toolbar"><span class="dot"></span>Equity Risk Premium Explorer</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Pick a premium, build a cost of equity</div>
+      <div style="font-family:var(--sans);font-size:12.5px;color:var(--ink2);margin-bottom:8px;">Choose a market's historical premium:</div>
+      <div class="btnrow" id="t7btns">
+        <button class="btn" data-erp="10.3" data-name="Italy">Italy 10.3%</button>
+        <button class="btn" data-erp="9.4" data-name="Germany">Germany 9.4%</button>
+        <button class="btn" data-erp="9.3" data-name="Japan">Japan 9.3%</button>
+        <button class="btn" data-erp="3.8" data-name="Denmark">Denmark 3.8%</button>
+        <button class="btn gold on" data-erp="6.75" data-name="KPMG single rate">KPMG 6.75%</button>
+      </div>
+      <div class="ctrl" style="margin-top:6px;"><div class="ctrl-top"><label>Risk-free rate · k<sub>rf</sub></label><span class="val" id="t7krfV">3.0%</span></div><input type="range" id="t7krf" min="0" max="8" step="0.1" value="3"></div>
+      <div class="ctrl"><div class="ctrl-top"><label>Firm beta · β</label><span class="val" id="t7betaV">1.00</span></div><input type="range" id="t7beta" min="0" max="2.5" step="0.05" value="1"></div>
+      <div class="readout">
+        <div class="ro-line"><span class="k">Selected premium · <span id="t7name">KPMG single rate</span></span><span class="v" id="t7erp">6.75%</span></div>
+        <div class="ro-line big"><span class="k">Resulting cost of equity · k<sub>e</sub></span><span class="v" id="t7ke">9.75%</span></div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Equity risk premium by market · 1900–2002</div>
+      <div class="viz-wrap"><canvas id="t7canvas"></canvas></div>
+      <div class="note">Source: Dimson, Marsh &amp; Staunton (16 developed countries) and KPMG's single-rate recommendation. The selected bar feeds the cost of equity at left.</div>
+    </div>
+  </div>
+</section>
+<!-- 27 SECTION 13.3 -->
+<section class="slide dark divider">
+  <div class="sec-num">13 · 3</div>
+  <div class="sec-title">The Role of International Portfolio Investors</div>
+  <div class="sec-sub">Three decades of deregulation opened national markets to foreign capital. These investors set both the price of a firm's securities and how much it can raise.</div>
+  <div class="sec-rule"></div>
+</section>
+
+<!-- 28 ASSET ALLOCATION -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Asset allocators</span></div>
+  <h1 class="title">A larger pool, lower correlated, lower risk</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>Portfolio managers are <b>asset allocators</b>: maximize return for a level of risk, or minimize risk for a level of return.</li>
+        <li>International managers choose from a <b>larger pool</b> than domestic-only peers — so they often earn higher returns and almost always carry <b>lower portfolio risk</b>, since markets are imperfectly correlated.</li>
+      </ul>
+      <p class="body" style="margin-top:10px;font-weight:600;color:var(--azure)">Allocation dimensions:</p>
+      <ul class="list">
+        <li>By <b>security type</b> (stocks, bonds, or both)</li>
+        <li>By <b>industry</b> or <b>capitalization</b> (small / mid / large cap)</li>
+        <li>By <b>country, region, stage of development</b> — or a global blend</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 340px;">
+      <div class="card"><h3>Examples</h3><p><b>By country:</b> the Korea Fund — once the only way for foreigners to hold Korean shares.<br><br><b>By region:</b> Asian funds that thrived until the 1990s bubble burst.<br><br><b>By stage:</b> emerging-market funds spanning many countries and regions.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 29 LINK COST & AVAILABILITY -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Cost ↔ availability</span></div>
+  <h1 class="title">When the flat-WACC assumption breaks</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>Aidan's WACC assumed equity and debt stay available at the <b>same required return even as the budget grows</b>.</li>
+        <li>That's reasonable for a firm with <b>deep access</b> to international portfolio investors.</li>
+        <li>It's a <b>bad assumption</b> for firms in illiquid or segmented markets, small domestic firms, and family-owned firms anywhere.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 380px;">
+      <div class="callout" style="height:100%;display:flex;align-items:center"><div><b>The link —</b> market <b>liquidity</b> and market <b>segmentation</b> together decide a firm's <i>marginal</i> cost of capital, and therefore its WACC. Improve them and the whole cost curve shifts.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 30 MARKET LIQUIDITY -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Improving market liquidity</span></div>
+  <h1 class="title">Liquidity = raising capital without moving your price</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li><b>Liquidity</b> shows up as the degree to which a firm can issue a new security <b>without depressing</b> its existing market price.</li>
+        <li>A firm should expand its budget while keeping its <b>optimal financial structure</b> — but as the budget grows, the <b>marginal cost of capital eventually rises</b>.</li>
+        <li>In the short run, suppliers balk after some limit, even at the same debt ratio.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 380px;">
+      <div class="card azure" style="height:100%"><h3 style="color:var(--gold)">How an MNE adds liquidity</h3><ul class="list" style="margin-top:4px"><li style="color:#fff">Raise funds in the <b style="color:#fff">euromarkets</b> — money, bond, and equity</li><li style="color:#fff">Sell <b style="color:#fff">security issues abroad</b></li><li style="color:#fff">Tap <b style="color:#fff">local capital markets</b> through foreign subsidiaries</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 31 MARKET SEGMENTATION -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Market segmentation</span></div>
+  <h1 class="title">An efficient market can still be a <span class="accent">segmented</span> one</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>If markets were fully integrated, comparable-risk securities would earn the <b>same required return everywhere</b> (after FX and political risk).</li>
+        <li>Segmentation is a <b>market imperfection</b> from government constraints, institutional practices, and investor perceptions.</li>
+        <li>A national market can be <b>efficient domestically yet segmented internationally</b> — it prices securities correctly for the investors who participate, but foreign investors aren't among them.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 360px;">
+      <div class="card"><h3>The key imperfections</h3><p style="font-size:14.5px;line-height:1.7">Asymmetric information · lack of transparency · high transaction costs · foreign exchange risk · political risk · corporate-governance differences · regulatory barriers</p></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px;"><b>Availability depends on escape —</b> a firm must define a strategy to attract international investors and break free of its illiquid or segmented home market.</div>
+</section>
+
+<!-- 32 EFFECT (Exhibit 13.5) -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Exhibit 13.5 · Marginal cost of capital</span></div>
+  <h1 class="title">Each escape route bends the cost curve right</h1>
+  <div class="grid3" style="margin-top:16px;gap:14px;">
+    <div class="card flat" style="border-top:4px solid var(--bad)"><h3 style="color:var(--bad)">Domestic only · MCC<sub>D</sub></h3><p>Limited to the home market. Optimal budget <b>$40M</b> where MRR = MCC<sub>D</sub> at <b>k<sub>D</sub> = 20%</b>.</p></div>
+    <div class="card flat" style="border-top:4px solid var(--gold)"><h3 style="color:var(--gold-deep)">Foreign access · MCC<sub>F</sub></h3><p>Tap foreign markets when home is saturated. Cost falls to <b>15%</b> while raising <b>$10M more</b>.</p></div>
+    <div class="card flat" style="border-top:4px solid var(--good)"><h3 style="color:var(--good)">Global integration · MCC<sub>U</sub></h3><p>Illiquid <i>and</i> segmented firm gains global pricing. Cost drops to <b>13%</b>, budget climbs to <b>$60M</b>.</p></div>
+  </div>
+  <p class="body muted" style="margin-top:16px;">The MRR line ranks projects by NPV. Where it meets the marginal cost of capital sets the optimal budget — the next tool lets you walk the firm from a closed market to a global one.</p>
+</section>
+
+<!-- 33 TOOL 8: MCC CURVE -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Interactive Tool 8</span></div>
+  <div class="toolbar"><span class="dot"></span>Marginal Cost of Capital Curve</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Open up the firm's markets</div>
+      <div class="btnrow" style="flex-direction:column;align-items:stretch;gap:9px;" id="t8btns">
+        <button class="btn on" data-level="0" style="text-align:left">① Domestic market only</button>
+        <button class="btn" data-level="1" style="text-align:left">② + Tap foreign markets</button>
+        <button class="btn" data-level="2" style="text-align:left">③ + Full global integration</button>
+      </div>
+      <div class="readout" style="margin-top:18px;">
+        <div class="ro-line"><span class="k">Optimal capital budget</span><span class="v" id="t8budget">$40M</span></div>
+        <div class="ro-line big"><span class="k">Marginal cost of capital</span><span class="v" id="t8cost">20%</span></div>
+      </div>
+      <div class="note" id="t8desc" style="color:var(--ink2);font-style:normal;margin-top:14px;">Confined to an illiquid home market, the firm exhausts cheap capital quickly — the optimal budget is just $40M at a steep 20%.</div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">MRR &amp; marginal cost of capital</div>
+      <div class="viz-wrap"><canvas id="t8canvas"></canvas></div>
+      <div class="legend"><span><i style="background:#ff8a80"></i>Domestic</span><span><i style="background:var(--gold)"></i>Foreign access</span><span><i style="background:#7affc0"></i>Global</span><span><i style="background:#fff"></i>MRR (project demand)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 34 GLOBALIZATION OF MARKETS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.3</span><span class="kicker">Globalization of securities markets</span></div>
+  <h1 class="title">A global market for securities — good news and bad</h1>
+  <div class="grid2" style="margin-top:14px;gap:18px;">
+    <div class="card" style="border:2px solid var(--good);background:#eefaf4">
+      <h3 style="color:var(--good)">The good news</h3>
+      <ul class="list" style="margin-top:4px"><li>Cross-listing on London &amp; New York lowered cost and raised availability for many Nordic and European firms.</li><li>OECD pressure and the EU single market eased cross-border investment; emerging and former-Eastern-Bloc markets followed.</li><li>Many firms became MNEs thanks to a <b>global cost and availability of capital</b>.</li></ul>
+    </div>
+    <div class="card" style="border:2px solid var(--bad);background:#fdf0ef">
+      <h3 style="color:var(--bad)">The bad news</h3>
+      <ul class="list" style="margin-top:4px"><li>Correlations <b>rose</b> across markets, shrinking (not erasing) the diversification benefit.</li><li>More <b>volatility and speculation</b> — see 2008–2009 (U.S.) and 2009–2010 (European sovereign debt).</li><li>Cultures still differ in risk appetite: behavioral finance says investing is "<b>80% psychology</b>."</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 35 SECTION 13.4 -->
+<section class="slide dark divider">
+  <div class="sec-num">13 · 4</div>
+  <div class="sec-title">MNE vs. Domestic: The Cost-of-Capital Paradox</div>
+  <div class="sec-sub">Theory says the globally financed multinational should enjoy a lower cost of capital. The empirical evidence says the opposite. Here's why.</div>
+  <div class="sec-rule"></div>
+</section>
+
+<!-- 36 AVAILABILITY -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.4</span><span class="kicker">Availability of capital</span></div>
+  <h1 class="title">The MNE's real edge: a <span class="accent">flat</span> marginal cost</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>International availability lets large firms that attract global investors <b>lower both their cost of equity and debt</b> versus most domestic firms.</li>
+        <li>It also lets an MNE <b>hold its target debt ratio</b> even when raising large sums.</li>
+        <li>So an MNE's marginal cost of capital stays <b>roughly constant over a wide budget range</b> — not true for most domestic firms, which lean on internal funds or short/medium-term bank debt.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 360px;">
+      <div class="card azure" style="height:100%;display:flex;align-items:center"><p style="color:#fff;font-size:18px;line-height:1.5">A domestic firm runs out of cheap capital fast. The MNE's access to global pools keeps the <b style="color:var(--gold)">next dollar</b> nearly as cheap as the last.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 37 FINANCIAL STRUCTURE & RISK -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.4</span><span class="kicker">Structure, risk &amp; the surprise</span></div>
+  <h1 class="title">Diversified cash flows — yet <span class="accent">higher</span> systematic risk?</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li><b>Theory:</b> internationally diversified cash flows should let MNEs support <b>higher debt ratios</b> — strong U.S. inflows cover obligations when Japan is in recession.</li>
+        <li><b>Evidence:</b> bankruptcy risk was about the <b>same</b> as domestic firms, but MNEs faced higher <b>agency costs, political risk, FX risk, and asymmetric information</b>.</li>
+        <li>The result: <b>lower</b> debt ratios and even a <b>higher cost of long-term debt</b> for MNEs.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 380px;">
+      <div class="eq" style="font-size:18px;height:100%;display:flex;flex-direction:column;justify-content:center">β<sub>j</sub> = ρ<sub>jm</sub> · ( σ<sub>j</sub> / σ<sub>m</sub> )<br><br><small style="line-height:1.6">Internationalization <span class="o">lowers ρ</span> (diversification) but <span class="v">raises σ<sub>j</sub></span> (FX, political, agency risk). One study found the rise in σ<sub>j</sub> <b style="color:#fff">more than offset</b> the fall in ρ — so beta went <b style="color:#fff">up</b>.</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 38 THE PARADOX -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.4</span><span class="kicker">Exhibits 13.6 &amp; 13.7 · The paradox</span></div>
+  <h1 class="title">The paradox, stated plainly</h1>
+  <div class="callout" style="margin-top:14px;font-size:17.5px"><b>The MNE should have a lower marginal cost of capital because of its global access — but empirical studies find its cost of capital is actually <i>higher</i></b>, due to agency costs, FX risk, political risk, and asymmetric information.</div>
+  <div class="grid2" style="margin-top:18px;gap:18px;">
+    <div class="card"><h3>Cost of equity</h3><p>MNEs have a <b>higher</b> cost of equity — but use <b>more equity</b> in their capital structure than domestic peers.</p></div>
+    <div class="card"><h3>Cost of debt</h3><p>MNEs have a <b>lower</b> cost of debt — but use <b>less debt</b> than domestic peers.</p></div>
+  </div>
+  <div class="eq" style="margin-top:16px;text-align:center;font-size:20px">k<sub>WACC</sub><sup>MNE</sup> &nbsp;<span class="v">&gt;</span>&nbsp; k<sub>WACC</sub><sup>Domestic</sup> &nbsp;&nbsp;<small>when both firms cap their budgets to avoid rising marginal cost</small></div>
+</section>
+
+<!-- 39 TOOL 9: PARADOX VISUALIZER -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.4</span><span class="kicker">Interactive Tool 9</span></div>
+  <div class="toolbar"><span class="dot"></span>The Paradox Visualizer · Exhibit 13.6</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Compare the two firms</div>
+      <div class="btnrow" id="t9btns">
+        <button class="btn on" data-view="both">Both</button>
+        <button class="btn" data-view="dom">Domestic only</button>
+        <button class="btn gold" data-view="mne">MNE only</button>
+      </div>
+      <div class="readout">
+        <div class="ro-line"><span class="k">Domestic optimum · point A</span><span class="v" id="t9a">$120M @ 10%</span></div>
+        <div class="ro-line"><span class="k">MNE optimum · point C</span><span class="v" id="t9c">$380M @ 12%</span></div>
+        <div class="ro-line big"><span class="k">Paradox zone below budget</span><span class="v" id="t9cross">≈ $151M</span></div>
+      </div>
+      <div class="note" style="color:var(--ink2);font-style:normal;margin-top:12px;">At low budgets the MNE's marginal cost sits <b>above</b> the domestic firm's (agency, FX, political risk). Its far larger opportunity set (MRR<sub>MNE</sub>) pushes it to a much higher optimal budget — and a higher cost of capital overall.</div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Marginal cost &amp; rate of return</div>
+      <div class="viz-wrap"><canvas id="t9canvas"></canvas></div>
+      <div class="legend"><span><i style="background:#ff8a80"></i>MCC domestic</span><span><i style="background:#7affc0"></i>MCC MNE</span><span><i style="background:rgba(255,255,255,.7)"></i>MRR schedules</span></div>
+    </div>
+  </div>
+</section>
+<!-- 40 SECTION 13.5 -->
+<section class="slide dark divider">
+  <div class="sec-num">13 · 5</div>
+  <div class="sec-title">Illustrative Case · Novo Industri A/S</div>
+  <div class="sec-sub">In 1977 a Danish insulin and enzyme maker decided to escape a segmented, illiquid home market. Its journey became the textbook blueprint for internationalizing the cost of capital.</div>
+  <div class="sec-rule"></div>
+</section>
+
+<!-- 41 NOVO PROBLEM -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.5</span><span class="kicker">The problem</span></div>
+  <h1 class="title">A great company, priced like a small Danish one</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li>Novo's cost of capital was <b>higher</b> than rivals like Eli Lilly, Miles Labs, and Gist Brocades — the Danish market was illiquid <i>and</i> segmented.</li>
+        <li>Growth demanded new long-term capital that the Danish market couldn't supply; delaying investment would let competitors preempt its markets.</li>
+        <li>Novo's price/earnings ratio was about <b>5</b>; its foreign competitors traded above <b>10</b> — despite comparable business and financial risk.</li>
+        <li>No Danish law barred foreigners from holding Danish shares. The cause was pure <b>investor perception</b>.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 320px;">
+      <div class="card azure" style="height:100%;display:flex;flex-direction:column;justify-content:center"><div class="row" style="gap:14px"><div class="stat" style="flex:1"><div class="v" style="color:#fff">5×</div><div class="k">Novo P/E in Denmark</div></div><div class="stat" style="flex:1"><div class="v" style="color:var(--gold)">10×+</div><div class="k">foreign competitors' P/E</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 42 SIX CHARACTERISTICS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.5</span><span class="kicker">Why Denmark's market was segmented</span></div>
+  <h1 class="title">Six sources of segmentation</h1>
+  <div class="grid3" style="margin-top:16px;gap:14px;">
+    <div class="card flat"><h3>1 · Asymmetric information</h3><p>Danes were barred from holding foreign private shares; few analysts, Danish-language reporting.</p></div>
+    <div class="card flat"><h3>2 · Taxation</h3><p>Punitive capital-gains taxes on stock (up to 75%) pushed investors into tax-free bonds.</p></div>
+    <div class="card flat"><h3>3 · Feasible portfolios</h3><p>A tiny, closely correlated set of Danish securities meant high systematic risk.</p></div>
+    <div class="card flat"><h3>4 · Financial risk</h3><p>Danish leverage (65–70% debt) looked high to foreign investors used to ~50%.</p></div>
+    <div class="card flat"><h3>5 · Foreign exchange risk</h3><p>Krone exposure — though Novo's 90%+ foreign sales made this a minor concern.</p></div>
+    <div class="card flat"><h3>6 · Political risk</h3><p>A stable democracy, but a national debt regarded as uncomfortably high.</p></div>
+  </div>
+</section>
+
+<!-- 43 ROAD TO GLOBALIZATION -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.5</span><span class="kicker">The road to globalization</span></div>
+  <h1 class="title">Closing the information gap, step by step</h1>
+  <div class="row" style="margin-top:14px;">
+    <div class="col">
+      <ul class="list">
+        <li><b>Disclosure:</b> Novo lifted financial and technical disclosure in both Danish and English.</li>
+        <li><b>1978 eurobond:</b> Morgan Grenfell underwrote a <b>$20M convertible eurobond</b>; Novo listed on the <b>London Stock Exchange</b> to aid conversion and visibility.</li>
+        <li><b>1980 seminar:</b> a New York seminar profiled Novo as a proven biotech firm; U.S. investors began buying through London.</li>
+        <li><b>1981 directed issue:</b> Goldman Sachs led an <b>SEC-registered U.S. share offering</b> and NYSE listing.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:0 0 360px;">
+      <div class="callout" style="height:100%;display:flex;align-items:center"><div><b>The twist:</b> the 1978 eurobond's conversion right first <i>raised</i> Novo's cost of capital as Danish investors feared dilution — the share price fell from Dkr300 to Dkr220 before the global story took hold.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 44 TOOL 10: NOVO JOURNEY -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.5</span><span class="kicker">Interactive Tool 10</span></div>
+  <div class="toolbar"><span class="dot"></span>Novo's Stock-Price Journey · 1978–1981</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Walk the timeline <span style="font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;">tap a point or use the arrows</span></div>
+      <div class="btnrow"><button class="btn" id="t10prev">‹ Prev</button><button class="btn on" id="t10next">Next ›</button></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;flex:1;display:flex;flex-direction:column;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="tag gold" id="t10date">1978</span>
+          <span style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--azure)" id="t10price">Dkr 300</span>
+        </div>
+        <div style="font-family:var(--sans);font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px;" id="t10title">Eurobond &amp; London listing</div>
+        <div style="font-family:var(--sans);font-size:14.5px;line-height:1.55;color:var(--ink2);" id="t10desc">Morgan Grenfell underwrites a $20M convertible eurobond and Novo lists on the London Stock Exchange — raising long-term capital unavailable in Denmark and beginning to dissolve the information barrier.</div>
+        <div style="margin-top:auto;padding-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--slate)" id="t10meta">Foreign ownership: ~0%</div>
+      </div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Share price · Danish kroner</div>
+      <div class="viz-wrap"><canvas id="t10canvas"></canvas></div>
+      <div class="note">As foreign ownership climbs from near zero to over 50%, Novo's price multiplies 5× and its P/E converges with global peers — the signature of an escape from a segmented market.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 45 NOVO RESULT -->
+<section class="slide">
+  <div class="chrome"><span class="badge">13.5</span><span class="kicker">The escape</span></div>
+  <h1 class="title">What internationalization did for Novo</h1>
+  <div class="grid2" style="margin-top:14px;gap:18px;">
+    <div class="card">
+      <h3>The financial result</h3>
+      <ul class="list" style="margin-top:4px"><li>International investors on New York, London &amp; Copenhagen drove the price — <b>lowering WACC and marginal cost of capital</b>.</li><li>Systematic risk fell below its old, non-diversified Danish level.</li><li>The appropriate debt ratio also fell to match international standards.</li><li>In effect, the <b>U.S. dollar became Novo's functional currency</b> for valuation.</li></ul>
+    </div>
+    <div class="card azure">
+      <h3 style="color:var(--gold)">The model — and a caveat</h3>
+      <p style="color:#fff;font-size:15.5px;line-height:1.55">Novo became the template for emerging-market MNEs facing the same barriers and invisibility.<br><br><b style="color:var(--gold)">But:</b> Novo had an <b style="color:#fff">excellent track record</b> and a strong niche in insulin and enzymes. Others would need a comparably favorable record to attract foreign investors.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 46 MINI-CASE DIVIDER -->
+<section class="slide dark divider">
+  <div class="sec-num">MINI-CASE</div>
+  <div class="sec-title">The Recapitalization of Saudi Aramco</div>
+  <div class="sec-sub">The world's most profitable company opened its books to the global bond market. Its plan was simple and sequenced: debt first, then equity.</div>
+  <div class="sec-rule"></div>
+</section>
+
+<!-- 47 ARAMCO OVERVIEW -->
+<section class="slide">
+  <div class="chrome"><span class="badge">MINI-CASE</span><span class="kicker">The company</span></div>
+  <h1 class="title">A cash machine with almost no debt</h1>
+  <div class="grid3" style="margin-top:16px;gap:14px;">
+    <div class="card flat"><div class="stat"><div class="v">$111B</div><div class="k">2018 net income — most profitable on earth</div></div></div>
+    <div class="card flat"><div class="stat"><div class="v">$59B</div><div class="k">Apple's 2018 profit — about half of Aramco's</div></div></div>
+    <div class="card flat"><div class="stat"><div class="v">35%</div><div class="k">return on revenue — more like a tech firm</div></div></div>
+  </div>
+  <div class="row" style="margin-top:16px;gap:18px;">
+    <div class="col"><ul class="list"><li>The national oil company of Saudi Arabia, the <b>largest single oil producer</b> in the world, headquartered in Dhahran.</li><li><b>Negative net debt</b> — more cash than interest-bearing debt — yet a capital-intensive industry would demand massive new funding.</li></ul></div>
+    <div class="col" style="flex:0 0 360px;"><div class="callout" style="height:100%;display:flex;align-items:center"><div>In 2018 Aramco paid its owner a <b>$59B dividend</b> and <b>$101B in taxes</b>. The state's finances and Aramco's are deeply intertwined.</div></div></div>
+  </div>
+</section>
+
+<!-- 48 THE PLAN -->
+<section class="slide">
+  <div class="chrome"><span class="badge">MINI-CASE</span><span class="kicker">The sequence</span></div>
+  <h1 class="title">Debt first, then equity</h1>
+  <div class="grid3" style="margin-top:16px;gap:14px;">
+    <div class="card flat" style="border-top:4px solid var(--azure)"><h3>① Sovereign · 2016</h3><p>Under MbS's Vision 2030, Saudi Arabia launched the largest single sovereign bond in history — <b>$17.5B</b> — to move debt-to-GDP from 0% toward 25–30%.</p></div>
+    <div class="card flat" style="border-top:4px solid var(--azure)"><h3>② Sabic · 2019</h3><p>Aramco agreed to buy a <b>70% stake in Sabic</b> from the sovereign wealth fund (SPIF), routing ~$69B to the fund for economic diversification.</p></div>
+    <div class="card flat" style="border-top:4px solid var(--gold)"><h3>③ Aramco bond · 2019</h3><p>To help fund Sabic, Aramco issued its <b>debut global bond</b> — its first publicly traded security of any kind — and finally opened its books.</p></div>
+  </div>
+  <div class="callout" style="margin-top:16px;"><b>By January 2019</b> the Kingdom had raised nearly <b>$60B</b> in international debt — even the Khashoggi crisis hadn't stopped the order flow. The stage was set for Aramco itself.</div>
+</section>
+
+<!-- 49 DEBT PRICING -->
+<section class="slide">
+  <div class="chrome"><span class="badge">MINI-CASE</span><span class="kicker">The pricing debate</span></div>
+  <h1 class="title">Should Aramco pay <span class="accent">more</span> or <span class="accent">less</span> than its own government?</h1>
+  <div class="grid2" style="margin-top:14px;gap:18px;">
+    <div class="card"><h3>The sovereign ceiling</h3><p>Rating agencies cap a corporate at its sovereign's rating. Aramco and Saudi Arabia both rated <b>single-A</b> — and to many, they were "one and the same." Traditionally a corporate pays a <b>premium</b> over its sovereign.</p></div>
+    <div class="card" style="border:2px solid var(--gold);background:#fffaf0"><h3 style="color:var(--gold-deep)">The case for a negative premium</h3><p>Aramco's global operations and cash flows arise <b>outside</b> Saudi borders, arguably making it <b>higher credit quality than the country itself</b> — possibly entitling it to price <i>below</i> the sovereign.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>The framing strategy —</b> bankers pitched Aramco as a leading global oil firm like <b>BP or Shell</b>, not a state-owned enterprise. The next tool shows where it actually landed.</div>
+</section>
+
+<!-- 50 TOOL 11: ARAMCO YIELDS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">MINI-CASE</span><span class="kicker">Interactive Tool 11</span></div>
+  <div class="toolbar"><span class="dot"></span>Aramco Yield Comparator · Exhibit D</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Choose a maturity</div>
+      <div class="btnrow" id="t11btns"><button class="btn on" data-mat="5">5-year yields</button><button class="btn" data-mat="10">10-year yields</button></div>
+      <div class="readout">
+        <div class="ro-line" id="t11row1"><span class="k">Aramco vs. its sovereign (Saudi Arabia)</span><span class="v" id="t11vsov">−0.02%</span></div>
+        <div class="ro-line"><span class="k">Aramco vs. BP (oil major)</span><span class="v" id="t11voil">+0.37%</span></div>
+        <div class="ro-line big"><span class="k">Final deal · April 9, 2019</span><span class="v">$12B</span></div>
+      </div>
+      <div class="note" style="color:var(--ink2);font-style:normal;margin-top:12px;">At 10 years, Aramco's guided yield (3.77%) sat <b>below</b> its own sovereign (3.79%) — extraordinary for a debut issuer. It priced between the global oil majors and the Saudi state.</div>
+    </div>
+    <div class="panel viz">
+      <div class="panel-h">Indicative yields by issuer</div>
+      <div class="viz-wrap"><canvas id="t11canvas"></canvas></div>
+      <div class="legend"><span><i style="background:var(--azure-soft)"></i>Sovereign / state-owned</span><span><i style="background:var(--gold)"></i>Saudi Aramco</span><span><i style="background:#7affc0"></i>Global oil majors</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 51 ARAMCO RESULT -->
+<section class="slide">
+  <div class="chrome"><span class="badge">MINI-CASE</span><span class="kicker">The blockbuster</span></div>
+  <h1 class="title">A $10B plan that drew a <span class="accent">$100B+</span> order book</h1>
+  <div class="grid3" style="margin-top:16px;gap:14px;">
+    <div class="card flat"><div class="stat"><div class="v">$100B+</div><div class="k">orders for a debut bond</div></div></div>
+    <div class="card flat"><div class="stat"><div class="v">$12B</div><div class="k">finally sold — $2B above target</div></div></div>
+    <div class="card flat"><div class="stat"><div class="v">55–165</div><div class="k">basis points over U.S. Treasuries</div></div></div>
+  </div>
+  <div class="row" style="margin-top:16px;gap:18px;">
+    <div class="col"><ul class="list"><li>Five tranches — <b>3, 5, 10, 20 and 30-year</b> — with the long maturities exceptionally rare for an emerging-market issuer.</li><li>Aramco borrowed at rates <b>below what its own sovereign paid</b>. Investors "shrugged off" human-rights concerns to access the world's most profitable company.</li></ul></div>
+    <div class="col" style="flex:0 0 360px;"><div class="callout" style="height:100%;display:flex;align-items:center"><div>Attention turned immediately to <b>Aramco's IPO</b>, rumored for later that year — the equity half of the plan. "That would be another story."</div></div></div>
+  </div>
+</section>
+
+<!-- 52 MINI-CASE QUESTIONS -->
+<section class="slide dark">
+  <div class="chrome"><span class="badge">MINI-CASE</span><span class="kicker">For discussion</span></div>
+  <h1 class="title">Take it back to class</h1>
+  <div class="grid2" style="margin-top:14px;gap:14px;">
+    <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)"><p style="color:#fff;font-size:15.5px"><b style="color:var(--gold)">1.</b> Why are sovereign credit qualities so important to a corporate borrower in those markets?</p></div>
+    <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)"><p style="color:#fff;font-size:15.5px"><b style="color:var(--gold)">2.</b> How did the 2016 interest-rate environment help Saudi Arabia's first debt issue?</p></div>
+    <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)"><p style="color:#fff;font-size:15.5px"><b style="color:var(--gold)">3.</b> Why was the Sabic purchase called "largely a paper-shuffling process"?</p></div>
+    <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)"><p style="color:#fff;font-size:15.5px"><b style="color:var(--gold)">4.</b> Why did the markets seemingly ignore the political risks around Aramco and Saudi Arabia?</p></div>
+    <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)"><p style="color:#fff;font-size:15.5px"><b style="color:var(--gold)">5.</b> How would you describe the risks associated with Saudi Aramco?</p></div>
+    <div class="card" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)"><p style="color:#fff;font-size:15.5px"><b style="color:var(--gold)">6.</b> What ultimately drove the massive investor interest in the Aramco issue?</p></div>
+  </div>
+</section>
+
+<!-- 53 TOOL 12: GLOSSARY FLASHCARDS -->
+<section class="slide">
+  <div class="chrome"><span class="badge">CH 13</span><span class="kicker">Interactive Tool 12</span></div>
+  <div class="toolbar"><span class="dot"></span>Key-Term Flashcards</div>
+  <div class="tool split">
+    <div class="panel">
+      <div class="panel-h">Study the vocabulary</div>
+      <div class="btnrow"><button class="btn" id="t12prev">‹ Prev</button><button class="btn on" id="t12next">Next ›</button><button class="btn gold" id="t12shuffle">⤨ Shuffle</button></div>
+      <div class="readout" style="margin-top:6px;">
+        <div class="ro-line"><span class="k">Card</span><span class="v" id="t12count">1 / 15</span></div>
+        <div class="ro-line"><span class="k">Tip</span><span class="v" style="font-family:var(--sans);font-size:14px;font-weight:600">Click the card to flip</span></div>
+      </div>
+      <div class="note" style="color:var(--ink2);font-style:normal;margin-top:12px;">Fifteen terms from the chapter and glossary — the ones that show up most often in exam questions on cost and availability of capital.</div>
+    </div>
+    <div class="panel viz" style="cursor:pointer;background:#0c1270;" id="t12card">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">
+        <div class="tag gold" id="t12side" style="margin-bottom:18px;">TERM</div>
+        <div style="font-family:var(--serif);font-size:30px;line-height:1.2;color:#fff;font-weight:700;" id="t12term">Weighted Average Cost of Capital</div>
+        <div style="font-family:var(--sans);font-size:17px;line-height:1.55;color:rgba(255,255,255,.9);max-width:540px;display:none;" id="t12def"></div>
+      </div>
+      <div class="note" style="text-align:center;color:rgba(255,255,255,.5)">tap to reveal the definition</div>
+    </div>
+  </div>
+</section>
+
+<!-- 54 SUMMARY -->
+<section class="slide">
+  <div class="chrome"><span class="badge">CH 13</span><span class="kicker">Summary</span></div>
+  <h1 class="title">Five things to remember</h1>
+  <div class="grid2" style="margin-top:14px;gap:14px;">
+    <div class="card"><h3>1 · Access lowers cost</h3><p>Reaching global capital markets — by boosting liquidity and escaping segmentation — lowers a firm's cost of capital and expands its availability.</p></div>
+    <div class="card"><h3>2 · Liquidity flattens the curve</h3><p>Raising debt in the euromarkets and through foreign subsidiaries flattens the marginal-cost line, letting a firm raise more at a lower cost.</p></div>
+    <div class="card"><h3>3 · Segmentation is the enemy</h3><p>A market is segmented when comparable-risk securities require different returns than elsewhere — caused by government and investor imperfections.</p></div>
+    <div class="card"><h3>4 · Escape is possible</h3><p>A firm in a segmented market can source debt and equity abroad to cut its marginal cost, gain liquidity, and grow its capital budget — as Novo did.</p></div>
+  </div>
+  <div class="callout" style="margin-top:16px;"><b>5 · The paradox stands —</b> whether an MNE truly beats its domestic counterpart depends on its financial structure, systematic risk, availability of capital, and optimal budget. Theory and evidence don't always agree.</div>
+</section>
+
+<!-- 55 CLOSING -->
+<section class="slide dark cover">
+  <div class="ch">13</div>
+  <div class="course">FIRE 473 · International Finance</div>
+  <h1 style="font-size:60px">Global capital rewards the firms that go out to find it.</h1>
+  <div class="sub">From Novo's Danish kroner to Aramco's dollar bonds, the lesson is the same: attract international investors, price by global standards, and the cost of capital falls.</div>
+  <div class="meta"><div><b>Chapter 13 complete</b>Global Cost &amp; Availability of Capital</div><div><b>12 live tools</b>WACC · CAPM · Diversification · ICAPM · MCC · Paradox · Novo · Aramco</div><div><b>Navigate</b>← → arrows · Home / End</div></div>
+</section>
+<div class="brandbar"></div>
+<div class="counter" id="counter"><b>1</b> / 55</div>
+<div class="hint" id="hint">← → to navigate · click sliders &amp; buttons to explore</div>
+<div class="nav" id="nav">
+  <button id="navPrev" aria-label="Previous slide">‹</button>
+  <button id="navNext" aria-label="Next slide">›</button>
+</div>
+</div><!-- /deck -->
+</div><!-- /stage -->
+<script>
+(function(){
+"use strict";
+var deck=document.getElementById('deck');
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var progress=document.getElementById('progress');
+var counter=document.getElementById('counter');
+var cur=0;
+
+/* ---- scale to viewport, capped at 1.55x ---- */
+function fit(){
+  var s=Math.min(window.innerWidth/1320, window.innerHeight/742, 1.55);
+  deck.style.transform='scale('+s+')';
+}
+window.addEventListener('resize',fit);
+
+/* ---- navigation ---- */
+function show(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(i===cur && slides[cur].classList.contains('active')) {} 
+  slides[cur].classList.remove('active');
+  cur=i;
+  var sl=slides[cur];
+  sl.classList.add('active');
+  progress.style.width=((cur+1)/slides.length*100)+'%';
+  counter.innerHTML='<b>'+(cur+1)+'</b> / '+slides.length;
+  if(sl.classList.contains('dark')) deck.classList.add('dark-slide');
+  else deck.classList.remove('dark-slide');
+}
+function next(){show(cur+1);} function prev(){show(cur-1);}
+document.getElementById('navNext').addEventListener('click',next);
+document.getElementById('navPrev').addEventListener('click',prev);
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if(e.key==='Home'){e.preventDefault();show(0);}
+  else if(e.key==='End'){e.preventDefault();show(slides.length-1);}
+});
+/* swipe for touch */
+var tx=0;
+deck.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;},{passive:true});
+deck.addEventListener('touchend',function(e){
+  var dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>60){ dx<0?next():prev(); }
+},{passive:true});
+
+/* ---- slider fill paint (uniform for all ranges) ---- */
+function paintRange(r){
+  var min=+r.min,max=+r.max,v=+r.value;
+  var p=max>min?(v-min)/(max-min)*100:0;
+  r.style.setProperty('--p',p.toFixed(1)+'%');
+}
+
+/* ---- crisp canvas setup (2x oversample) ---- */
+function CV(id){
+  var cv=document.getElementById(id);
+  var r=2, w=cv.clientWidth||cv.parentNode.clientWidth, h=cv.clientHeight||cv.parentNode.clientHeight;
+  cv.width=Math.round(w*r); cv.height=Math.round(h*r);
+  var ctx=cv.getContext('2d');
+  ctx.setTransform(r,0,0,r,0,0);
+  return {ctx:ctx,w:w,h:h,cv:cv};
+}
+/* small drawing helpers */
+var C={azure:'#1520A6',azureSoft:'#6E78E0',gold:'#FFC23C',goldDeep:'#E0980F',
+  ink:'#0B1030',slate:'#9aa0c8',line:'rgba(255,255,255,.14)',white:'#fff',
+  good:'#3ad690',bad:'#ff7a6e',cyan:'#5cc8ff',redsoft:'#ff8a80',greensoft:'#7affc0'};
+function fmtPct(x,d){return (x).toFixed(d==null?2:d)+'%';}
+function lerp(a,b,t){return a+(b-a)*t;}
+
+/* expose to tool modules below */
+window.__deck={CV:CV,C:C,fmtPct:fmtPct,paintRange:paintRange,lerp:lerp};
+
+/* ---- boot ---- */
+window.__boot=function(){
+  fit();
+  /* paint + wire generic range fill */
+  [].slice.call(document.querySelectorAll('input[type=range]')).forEach(function(r){
+    paintRange(r);
+    r.addEventListener('input',function(){paintRange(r);});
+  });
+  show(0);
+};
+})();
+</script>
+<script>
+(function(){
+var D=window.__deck, CV=D.CV, C=D.C, fmtPct=D.fmtPct, lerp=D.lerp;
+var $=function(id){return document.getElementById(id);};
+window.__tools=window.__tools||[];
+function rr(ctx,x,y,w,h,r){if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function grid(ctx,x0,y0,x1,y1,maxV,steps,suffix){ctx.font='11px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';for(var g=0;g<=steps;g++){var gv=maxV*g/steps;var gy=y1-(y1-y0)*(g/steps);ctx.strokeStyle='rgba(255,255,255,.09)';ctx.beginPath();ctx.moveTo(x0,gy);ctx.lineTo(x1,gy);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText(gv.toFixed(0)+(suffix||''),x0-7,gy);}}
+
+/* ===== TOOL 1 · WACC STUDIO ===== */
+function initT1(){
+  var ke=$('t1ke'),kd=$('t1kd'),tax=$('t1tax'),ev=$('t1ev'),c=CV('t1canvas');
+  function draw(){
+    var KE=+ke.value,KD=+kd.value,T=+tax.value/100,EV=+ev.value/100,DV=1-EV;
+    var atd=KD*(1-T),eqc=KE*EV,dbc=atd*DV,wacc=eqc+dbc;
+    $('t1keV').textContent=KE.toFixed(1)+'%';$('t1kdV').textContent=KD.toFixed(1)+'%';
+    $('t1taxV').textContent=Math.round(T*100)+'%';$('t1evV').textContent=Math.round(EV*100)+'%';
+    $('t1dvV').textContent=Math.round(DV*100);$('t1atd').textContent=atd.toFixed(2)+'%';
+    $('t1wacc').textContent=wacc.toFixed(2)+'%';
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=44,y0=22,x1=w-18,y1=h-40,maxV=Math.max(KE,atd,wacc,8)*1.2;
+    grid(ctx,x0,y0,x1,y1,maxV,4,'%');
+    function yOf(v){return y1-(y1-y0)*(v/maxV);}
+    var n=3,slot=(x1-x0)/n,bw=Math.min(86,slot*0.5);
+    function cx(i){return x0+slot*(i+0.5);}
+    var labs=['Cost of equity','After-tax debt','WACC'];
+    // ke bar
+    ctx.fillStyle=C.azureSoft;rr(ctx,cx(0)-bw/2,yOf(KE),bw,y1-yOf(KE),5);ctx.fill();
+    // atd bar
+    ctx.fillStyle=C.gold;rr(ctx,cx(1)-bw/2,yOf(atd),bw,y1-yOf(atd),5);ctx.fill();
+    // wacc stacked: equity portion (bottom) + debt portion (top)
+    var wx=cx(2)-bw/2;
+    ctx.fillStyle=C.azureSoft;rr(ctx,wx,yOf(eqc),bw,y1-yOf(eqc),5);ctx.fill();
+    ctx.fillStyle=C.gold;rr(ctx,wx,yOf(wacc),bw,yOf(eqc)-yOf(wacc),5);ctx.fill();
+    // value labels
+    ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='bold 13px system-ui,sans-serif';
+    ctx.fillStyle='#fff';ctx.fillText(KE.toFixed(1)+'%',cx(0),yOf(KE)-4);
+    ctx.fillText(atd.toFixed(1)+'%',cx(1),yOf(atd)-4);
+    ctx.fillStyle=C.gold;ctx.font='bold 15px system-ui,sans-serif';ctx.fillText(wacc.toFixed(2)+'%',cx(2),yOf(wacc)-5);
+    // x labels
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='11px system-ui,sans-serif';ctx.textBaseline='top';
+    for(var i=0;i<3;i++)ctx.fillText(labs[i],cx(i),y1+7);
+  }
+  [ke,kd,tax,ev].forEach(function(e){e.addEventListener('input',draw);});draw();
+}
+window.__tools.push(initT1);
+
+/* ===== TOOL 2 · CAPM / SECURITY MARKET LINE ===== */
+function initT2(){
+  var krf=$('t2krf'),km=$('t2km'),beta=$('t2beta'),c=CV('t2canvas');
+  function draw(){
+    var KRF=+krf.value,KM=+km.value,B=+beta.value,erp=KM-KRF,frp=B*erp,ke=KRF+frp;
+    $('t2krfV').textContent=KRF.toFixed(1)+'%';$('t2kmV').textContent=KM.toFixed(1)+'%';
+    $('t2betaV').textContent=B.toFixed(2);$('t2erp').textContent=erp.toFixed(2)+'%';
+    $('t2frp').textContent=frp.toFixed(2)+'%';$('t2ke').textContent=ke.toFixed(2)+'%';
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=44,y0=20,x1=w-20,y1=h-38,bMax=2.5,vMax=Math.max(KRF+bMax*erp,KM,ke,12)*1.12;
+    grid(ctx,x0,y0,x1,y1,vMax,4,'%');
+    function X(b){return x0+(x1-x0)*(b/bMax);}
+    function Y(v){return y1-(y1-y0)*(v/vMax);}
+    // x ticks
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.font='11px system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.45)';
+    for(var b=0;b<=2.5;b+=0.5){ctx.fillText('β='+b.toFixed(1),X(b),y1+7);}
+    // SML
+    ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(0),Y(KRF));ctx.lineTo(X(bMax),Y(KRF+bMax*erp));ctx.stroke();
+    // risk-free dot
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(X(0),Y(KRF),5,0,7);ctx.fill();
+    // market dot at beta=1
+    ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(X(1),Y(KM),6,0,7);ctx.fill();
+    ctx.fillStyle=C.cyan;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font='11px system-ui,sans-serif';ctx.fillText('market (β=1)',X(1)+9,Y(KM)-2);
+    // firm dot
+    ctx.fillStyle='#fff';ctx.strokeStyle=C.azure;ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(B),Y(ke),8,0,7);ctx.fill();ctx.stroke();
+    // dashed guide to axes
+    ctx.strokeStyle='rgba(255,194,60,.45)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(X(B),y1);ctx.lineTo(X(B),Y(ke));ctx.lineTo(x0,Y(ke));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#fff';ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';
+    ctx.fillText('kₑ = '+ke.toFixed(2)+'%',X(B)+11,Y(ke)-4);
+  }
+  [krf,km,beta].forEach(function(e){e.addEventListener('input',draw);});draw();
+}
+window.__tools.push(initT2);
+
+/* ===== TOOL 3 · BETA BUILDER ===== */
+function initT3(){
+  var rho=$('t3rho'),sj=$('t3sj'),sm=$('t3sm'),c=CV('t3canvas');
+  function draw(){
+    var R=+rho.value,SJ=+sj.value,SM=+sm.value,beta=R*(SJ/SM);
+    $('t3rhoV').textContent=R.toFixed(2);$('t3sjV').textContent=SJ+'%';$('t3smV').textContent=SM+'%';
+    $('t3beta').textContent=beta.toFixed(2);
+    var interp,col;
+    if(beta<0.8){interp='Defensive · less volatile than market';col=C.good;}
+    else if(beta<1.2){interp='Market-like · moves with the market';col=C.cyan;}
+    else{interp='Aggressive · riskier than the market';col=C.bad;}
+    var ie=$('t3interp');ie.textContent=interp;ie.style.color=col;$('t3tag').style.color=col;
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    // top: two volatility bars
+    var x0=110,x1=w-30,topY=40,volMax=50;
+    function VX(v){return x0+(x1-x0)*(v/volMax);}
+    ctx.font='13px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('Firm σⱼ',x0-12,topY);
+    ctx.fillStyle='rgba(110,120,224,.35)';rr(ctx,x0,topY-13,x1-x0,26,6);ctx.fill();
+    ctx.fillStyle=C.azureSoft;rr(ctx,x0,topY-13,VX(SJ)-x0,26,6);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='bold 12px system-ui,sans-serif';ctx.fillText(SJ+'%',VX(SJ)+7,topY);
+    var topY2=topY+50;
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.textAlign='right';ctx.font='13px system-ui,sans-serif';ctx.fillText('Market σₘ',x0-12,topY2);
+    ctx.fillStyle='rgba(92,200,255,.25)';rr(ctx,x0,topY2-13,x1-x0,26,6);ctx.fill();
+    ctx.fillStyle=C.cyan;rr(ctx,x0,topY2-13,VX(SM)-x0,26,6);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='bold 12px system-ui,sans-serif';ctx.fillText(SM+'%',VX(SM)+7,topY2);
+    // correlation note
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='12px system-ui,sans-serif';ctx.textAlign='center';
+    ctx.fillText('correlation ρ = '+R.toFixed(2)+'   ×   relative volatility '+(SJ/SM).toFixed(2)+'   =   β',w/2,topY2+44);
+    // beta track
+    var ty=h-58,tx0=40,tx1=w-40,bMax=2.5;
+    function BX(b){return tx0+(tx1-tx0)*(Math.min(b,bMax)/bMax);}
+    var grad=ctx.createLinearGradient(tx0,0,tx1,0);grad.addColorStop(0,'#2bbf7e');grad.addColorStop(0.4,'#5cc8ff');grad.addColorStop(0.6,'#5cc8ff');grad.addColorStop(1,'#ff7a6e');
+    ctx.fillStyle=grad;rr(ctx,tx0,ty-5,tx1-tx0,10,5);ctx.fill();
+    for(var b=0;b<=2.5;b+=0.5){var bx=BX(b);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.moveTo(bx,ty-9);ctx.lineTo(bx,ty+9);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(b.toFixed(1),bx,ty+12);}
+    // pointer
+    var px=BX(beta);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(px,ty-12);ctx.lineTo(px-7,ty-24);ctx.lineTo(px+7,ty-24);ctx.closePath();ctx.fill();
+    ctx.fillStyle=col;ctx.font='bold 16px system-ui,sans-serif';ctx.textBaseline='bottom';ctx.fillText('β = '+beta.toFixed(2),px,ty-26);
+  }
+  [rho,sj,sm].forEach(function(e){e.addEventListener('input',draw);});draw();
+}
+window.__tools.push(initT3);
+
+/* ===== TOOL 4 · DIVERSIFICATION SIMULATOR ===== */
+function initT4(){
+  var n=$('t4n'),tg=$('t4tg'),c=CV('t4canvas'),intlOn=true;
+  var DF=27,IF=12;
+  function risk(floor,k){return floor+(100-floor)/k;}
+  function draw(){
+    var N=+n.value;$('t4nV').textContent=N;
+    var dom=risk(DF,N),intl=risk(IF,N);
+    $('t4dom').textContent=dom.toFixed(1)+'%';
+    $('t4intl').textContent=intlOn?intl.toFixed(1)+'%':'—';
+    $('t4save').textContent=intlOn?(dom-intl).toFixed(1)+'%':'0.0%';
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=42,y0=18,x1=w-18,y1=h-40;
+    grid(ctx,x0,y0,x1,y1,100,5,'%');
+    function X(k){return x0+(x1-x0)*((k-1)/(50-1));}
+    function Y(v){return y1-(y1-y0)*(v/100);}
+    // x ticks
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.font='11px system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.45)';
+    [1,10,20,30,40,50].forEach(function(k){ctx.fillText(k,X(k),y1+7);});
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillText('number of stocks',(x0+x1)/2,y1+22);
+    // asymptotes
+    function asy(floor,color){ctx.strokeStyle=color;ctx.setLineDash([5,5]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,Y(floor));ctx.lineTo(x1,Y(floor));ctx.stroke();ctx.setLineDash([]);}
+    // curves
+    function curve(floor,color){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();for(var k=1;k<=50;k+=0.5){var xx=X(k),yy=Y(risk(floor,k));if(k===1)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();}
+    if(intlOn){asy(IF,'rgba(92,200,255,.4)');curve(IF,C.cyan);}
+    asy(DF,'rgba(255,138,128,.4)');curve(DF,C.redsoft);
+    // floor labels
+    ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillStyle=C.redsoft;ctx.fillText('U.S. floor 27%',x1-104,Y(DF)-9);
+    if(intlOn){ctx.fillStyle=C.cyan;ctx.fillText('Int\u2019l floor 12%',x1-104,Y(IF)+10);}
+    // vertical marker + dots
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(X(N),y0);ctx.lineTo(X(N),y1);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.redsoft;ctx.beginPath();ctx.arc(X(N),Y(dom),6,0,7);ctx.fill();
+    if(intlOn){ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(X(N),Y(intl),6,0,7);ctx.fill();}
+  }
+  n.addEventListener('input',draw);
+  tg.addEventListener('click',function(){intlOn=!intlOn;tg.classList.toggle('on',intlOn);tg.textContent='International curve: '+(intlOn?'ON':'OFF');draw();});
+  draw();
+}
+window.__tools.push(initT4);
+
+/* ===== TOOL 5 · TWO-ASSET RETURN DECOMPOSER ===== */
+function initT5(){
+  var sh=$('t5sh'),cur=$('t5cur'),c=CV('t5canvas');
+  function sgn(v,d){return (v>=0?'+':'')+v.toFixed(d==null?1:d)+'%';}
+  function draw(){
+    var SH=+sh.value/100,CU=+cur.value/100,inter=SH*CU,total=(1+CU)*(1+SH)-1;
+    $('t5shV').textContent=sgn(+sh.value,0);$('t5curV').textContent=sgn(+cur.value,1);
+    $('t5share').textContent=sgn(SH*100);$('t5curr').textContent=sgn(CU*100);
+    $('t5int').textContent=sgn(inter*100);$('t5total').textContent=sgn(total*100);
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=44,y0=22,x1=w-18,y1=h-44;
+    var vals=[SH*100,CU*100,inter*100],labs=['Shares','Currency','Interaction'];
+    var lo=0,hi=0,run=0;run=0;var pts=[0];for(var i=0;i<3;i++){run+=vals[i];pts.push(run);}
+    pts.push(total*100);
+    pts.forEach(function(p){lo=Math.min(lo,p);hi=Math.max(hi,p);});
+    lo=Math.min(lo,0);hi=Math.max(hi,total*100,5);var span=(hi-lo)*1.18||10;var base=lo-(span-(hi-lo))/2;
+    function Y(v){return y1-(y1-y0)*((v-base)/span);}
+    // zero line
+    var zy=Y(0);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,zy);ctx.lineTo(x1,zy);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='11px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText('0%',x0-7,zy);
+    var n=4,slot=(x1-x0)/n,bw=Math.min(78,slot*0.56);
+    function cx(i){return x0+slot*(i+0.5);}
+    var cum=0;
+    for(var j=0;j<3;j++){
+      var from=cum,to=cum+vals[j];cum=to;
+      var yTop=Y(Math.max(from,to)),yBot=Y(Math.min(from,to));
+      ctx.fillStyle=vals[j]>=0?'rgba(122,255,192,.9)':'rgba(255,122,110,.9)';
+      rr(ctx,cx(j)-bw/2,yTop,bw,Math.max(2,yBot-yTop),4);ctx.fill();
+      // connector
+      ctx.strokeStyle='rgba(255,255,255,.25)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(cx(j)+bw/2,Y(to));ctx.lineTo(cx(j+1)-bw/2,Y(to));ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline=vals[j]>=0?'bottom':'top';
+      ctx.fillText(sgn(vals[j]),cx(j),vals[j]>=0?yTop-4:yBot+4);
+    }
+    // total bar from 0
+    var ty=Y(Math.max(0,total*100)),tb=Y(Math.min(0,total*100));
+    ctx.fillStyle=C.gold;rr(ctx,cx(3)-bw/2,ty,bw,Math.max(2,tb-ty),4);ctx.fill();
+    ctx.fillStyle=C.gold;ctx.font='bold 14px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline=total>=0?'bottom':'top';
+    ctx.fillText(sgn(total*100),cx(3),total>=0?ty-4:tb+4);
+    // x labels
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='11px system-ui,sans-serif';ctx.textBaseline='top';
+    var allLab=['Shares','Currency','Interact.','TOTAL R$'];
+    for(var k=0;k<4;k++){ctx.fillStyle=k===3?C.gold:'rgba(255,255,255,.7)';ctx.fillText(allLab[k],cx(k),y1+8);}
+  }
+  [sh,cur].forEach(function(e){e.addEventListener('input',draw);});draw();
+}
+window.__tools.push(initT5);
+
+/* ===== TOOL 6 · CAPM vs ICAPM LAB ===== */
+function initT6(){
+  var ids=['t6krf','t6kd','t6tax','t6ev','t6bd','t6kmd','t6bg','t6kmg'].map($),c=CV('t6canvas');
+  var krf=ids[0],kd=ids[1],tax=ids[2],ev=ids[3],bd=ids[4],kmd=ids[5],bg=ids[6],kmg=ids[7];
+  function draw(){
+    var KRF=+krf.value,KD=+kd.value,T=+tax.value/100,EV=+ev.value/100,DV=1-EV;
+    var BD=+bd.value,KMD=+kmd.value,BG=+bg.value,KMG=+kmg.value;
+    var atd=KD*(1-T);
+    var keD=KRF+BD*(KMD-KRF),keG=KRF+BG*(KMG-KRF);
+    var eqD=keD*EV,dbD=atd*DV,wD=eqD+dbD;
+    var eqG=keG*EV,dbG=atd*DV,wG=eqG+dbG;
+    var save=wD-wG;
+    $('t6krfV').textContent=KRF.toFixed(1)+'%';$('t6kdV').textContent=KD.toFixed(1)+'%';
+    $('t6taxV').textContent=Math.round(T*100)+'%';$('t6evV').textContent=Math.round(EV*100)+'%';
+    $('t6bdV').textContent=BD.toFixed(2);$('t6kmdV').textContent=KMD.toFixed(1)+'%';
+    $('t6bgV').textContent=BG.toFixed(2);$('t6kmgV').textContent=KMG.toFixed(1)+'%';
+    var sv=$('t6save');sv.textContent=(save>=0?'':'')+save.toFixed(2)+'%';
+    sv.parentNode.classList.toggle('good',save>=0);sv.parentNode.classList.toggle('bad',save<0);
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=44,y0=24,x1=w-18,y1=h-42,maxV=Math.max(wD,wG,keD,keG,8)*1.18;
+    grid(ctx,x0,y0,x1,y1,maxV,4,'%');
+    function Y(v){return y1-(y1-y0)*(v/maxV);}
+    var n=2,slot=(x1-x0)/n,bw=Math.min(120,slot*0.46);
+    function cx(i){return x0+slot*(i+0.5);}
+    function bar(i,eq,tot,lab){
+      var x=cx(i)-bw/2;
+      ctx.fillStyle=C.azureSoft;rr(ctx,x,Y(eq),bw,y1-Y(eq),5);ctx.fill();
+      ctx.fillStyle=C.gold;rr(ctx,x,Y(tot),bw,Y(eq)-Y(tot),5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+      ctx.fillText(tot.toFixed(2)+'%',cx(i),Y(tot)-5);
+      ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='12px system-ui,sans-serif';ctx.textBaseline='top';ctx.fillText(lab,cx(i),y1+8);
+    }
+    bar(0,eqD,wD,'Domestic WACC');
+    bar(1,eqG,wG,'Global WACC');
+    // savings arrow between tops
+    var yA=Y(wD),yB=Y(wG),mx=(cx(0)+cx(1))/2;
+    ctx.strokeStyle=save>=0?C.good:C.bad;ctx.lineWidth=2;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(cx(0)+bw/2,yA);ctx.lineTo(mx,yA);ctx.lineTo(mx,yB);ctx.lineTo(cx(1)-bw/2,yB);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=save>=0?C.good:C.bad;ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText((save>=0?'−':'+')+Math.abs(save).toFixed(2)+'%',mx,Math.min(yA,yB)-4);
+    // legend
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='11px system-ui,sans-serif';
+    ctx.fillStyle=C.azureSoft;rr(ctx,x0,y0-8,11,11,2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText('equity',x0+16,y0-2);
+    ctx.fillStyle=C.gold;rr(ctx,x0+70,y0-8,11,11,2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText('debt',x0+86,y0-2);
+  }
+  ids.forEach(function(e){e.addEventListener('input',draw);});draw();
+}
+window.__tools.push(initT6);
+})();
+</script>
+<script>
+(function(){
+var D=window.__deck, CV=D.CV, C=D.C;
+var $=function(id){return document.getElementById(id);};
+window.__tools=window.__tools||[];
+function rr(ctx,x,y,w,h,r){if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function grid(ctx,x0,y0,x1,y1,maxV,steps,suf){ctx.font='11px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';for(var g=0;g<=steps;g++){var gv=maxV*g/steps,gy=y1-(y1-y0)*(g/steps);ctx.strokeStyle='rgba(255,255,255,.09)';ctx.beginPath();ctx.moveTo(x0,gy);ctx.lineTo(x1,gy);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText(gv.toFixed(0)+(suf||''),x0-7,gy);}}
+
+/* ===== TOOL 7 · EQUITY RISK PREMIUM EXPLORER ===== */
+function initT7(){
+  var krf=$('t7krf'),beta=$('t7beta'),c=CV('t7canvas');
+  var bars=[{n:'Italy',e:10.3},{n:'Germany',e:9.4},{n:'Japan',e:9.3},{n:'Denmark',e:3.8},{n:'KPMG',e:6.75}];
+  var sel={e:6.75,n:'KPMG single rate'};
+  function draw(){
+    var KRF=+krf.value,B=+beta.value,ke=KRF+B*sel.e;
+    $('t7krfV').textContent=KRF.toFixed(1)+'%';$('t7betaV').textContent=B.toFixed(2);
+    $('t7name').textContent=sel.n;$('t7erp').textContent=sel.e.toFixed(2)+'%';
+    $('t7ke').textContent=ke.toFixed(2)+'%';
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=40,y0=22,x1=w-16,y1=h-44,maxV=12;
+    grid(ctx,x0,y0,x1,y1,maxV,4,'%');
+    function Y(v){return y1-(y1-y0)*(v/maxV);}
+    var n=bars.length,slot=(x1-x0)/n,bw=Math.min(70,slot*0.56);
+    bars.forEach(function(b,i){
+      var cx=x0+slot*(i+0.5),on=Math.abs(b.e-sel.e)<0.001;
+      ctx.fillStyle=on?C.gold:'rgba(110,120,224,.85)';
+      rr(ctx,cx-bw/2,Y(b.e),bw,y1-Y(b.e),5);ctx.fill();
+      ctx.fillStyle=on?C.gold:'#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+      ctx.fillText(b.e.toFixed(1)+'%',cx,Y(b.e)-4);
+      ctx.fillStyle=on?'#fff':'rgba(255,255,255,.65)';ctx.font=(on?'bold ':'')+'11px system-ui,sans-serif';ctx.textBaseline='top';
+      ctx.fillText(b.n,cx,y1+8);
+    });
+  }
+  $('t7btns').querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      $('t7btns').querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');sel={e:+btn.getAttribute('data-erp'),n:btn.getAttribute('data-name')};draw();
+    });
+  });
+  [krf,beta].forEach(function(e){e.addEventListener('input',draw);});draw();
+}
+window.__tools.push(initT7);
+
+/* ===== TOOL 8 · MARGINAL COST OF CAPITAL CURVE ===== */
+function initT8(){
+  var c=CV('t8canvas'),level=0;
+  var sc=[{f:20,b:40,col:C.redsoft},{f:15,b:50,col:C.gold},{f:13,b:60,col:C.greensoft}];
+  var descs=['Confined to an illiquid home market, the firm exhausts cheap capital quickly — the optimal budget is just $40M at a steep 20%.',
+    'Tapping foreign markets once the home market saturates, the firm cuts its marginal cost to 15% and raises $10M more — a $50M budget.',
+    'Full global integration gives an illiquid, segmented firm international pricing: the marginal cost falls to 13% and the budget climbs to $60M.'];
+  function mrr(b){return 0.015*b*b-1.85*b+70;}
+  function mcc(f,bud,b){return b<=bud?f:f+0.9*(b-bud);}
+  function draw(){
+    var s=sc[level];
+    $('t8budget').textContent='$'+s.b+'M';$('t8cost').textContent=s.f+'%';$('t8desc').textContent=descs[level];
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=42,y0=20,x1=w-16,y1=h-42,bMax=80,vMax=28;
+    grid(ctx,x0,y0,x1,y1,vMax,4,'%');
+    function X(b){return x0+(x1-x0)*(b/bMax);}
+    function Y(v){return y1-(y1-y0)*(v/vMax);}
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.font='11px system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.45)';
+    [0,20,40,60,80].forEach(function(b){ctx.fillText('$'+b+'M',X(b),y1+7);});
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();
+    // MRR
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.5;ctx.beginPath();
+    for(var b=0;b<=bMax;b+=1){var yy=Y(mrr(b));if(b===0)ctx.moveTo(X(b),yy);else ctx.lineTo(X(b),yy);}ctx.stroke();
+    // MCC curves: faint others, bold active
+    sc.forEach(function(q,i){
+      ctx.strokeStyle=q.col;ctx.lineWidth=(i===level)?3.5:1.5;ctx.globalAlpha=(i===level)?1:0.32;
+      ctx.beginPath();for(var b=0;b<=bMax;b+=0.5){var yy=Y(mcc(q.f,q.b,b));if(b===0)ctx.moveTo(X(b),yy);else ctx.lineTo(X(b),yy);}ctx.stroke();ctx.globalAlpha=1;
+    });
+    // equilibrium marker for active
+    ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(X(s.b),y1);ctx.lineTo(X(s.b),Y(s.f));ctx.lineTo(x0,Y(s.f));ctx.stroke();ctx.setLineDash([]);
+    ctx.restore();
+    ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(X(s.b),Y(s.f),7,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(s.b),Y(s.f),7,0,7);ctx.stroke();
+    // MRR label
+    ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('MRR',X(4),Y(mrr(4))+18);
+    ctx.fillStyle=s.col;ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('$'+s.b+'M @ '+s.f+'%',X(s.b)+10,Y(s.f)-6);
+  }
+  $('t8btns').querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      $('t8btns').querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');level=+btn.getAttribute('data-level');draw();
+    });
+  });
+  draw();
+}
+window.__tools.push(initT8);
+
+/* ===== TOOL 9 · PARADOX VISUALIZER ===== */
+function initT9(){
+  var c=CV('t9canvas'),view='both';
+  function mccDC(b){return 8+0.000139*b*b;}
+  function mccMNE(b){return 11+0.0000069*b*b;}
+  function mrrDC(b){return 16-0.05*b;}
+  function mrrMNE(b){return 17-0.013157*b;}
+  function draw(){
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=42,y0=20,x1=w-16,y1=h-42,bMax=450,vMin=6,vMax=18;
+    // gridlines (custom range)
+    ctx.font='11px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    for(var g=0;g<=4;g++){var gv=vMin+(vMax-vMin)*g/4,gy=y1-(y1-y0)*(g/4);ctx.strokeStyle='rgba(255,255,255,.09)';ctx.beginPath();ctx.moveTo(x0,gy);ctx.lineTo(x1,gy);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText(gv.toFixed(0)+'%',x0-7,gy);}
+    function X(b){return x0+(x1-x0)*(b/bMax);}
+    function Y(v){return y1-(y1-y0)*((v-vMin)/(vMax-vMin));}
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='11px system-ui,sans-serif';
+    [0,100,200,300,400].forEach(function(b){ctx.fillText('$'+b+'M',X(b),y1+7);});
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();
+    function plot(fn,color,wd,alpha){ctx.strokeStyle=color;ctx.lineWidth=wd;ctx.globalAlpha=alpha;ctx.beginPath();for(var b=0;b<=bMax;b+=2){var yy=Y(fn(b));if(b===0)ctx.moveTo(X(b),yy);else ctx.lineTo(X(b),yy);}ctx.stroke();ctx.globalAlpha=1;}
+    var aDC=(view==='mne')?0.25:1, aMNE=(view==='dom')?0.25:1;
+    plot(mrrDC,'rgba(255,255,255,.7)',2,aDC);
+    plot(mrrMNE,'rgba(255,255,255,.7)',2,aMNE);
+    plot(mccDC,C.redsoft,3,aDC);
+    plot(mccMNE,C.greensoft,3,aMNE);
+    // crossover guide
+    if(view==='both'){ctx.strokeStyle='rgba(255,194,60,.45)';ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(151),y0);ctx.lineTo(X(151),y1);ctx.stroke();ctx.setLineDash([]);}
+    ctx.restore();
+    // points A and C
+    function pt(b,v,lab,color,alpha){ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(b),Y(v),7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(b),Y(v),7,0,7);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(lab,X(b)+11,Y(v)-5);ctx.globalAlpha=1;}
+    pt(120,10,'A · domestic  $120M @ 10%',C.redsoft,aDC);
+    pt(380,12,'C · MNE  $380M @ 12%',C.greensoft,aMNE);
+    if(view==='both'){ctx.fillStyle='rgba(255,194,60,.85)';ctx.font='10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('MCC curves cross ≈$151M',X(151),y0+2);}
+  }
+  $('t9btns').querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      $('t9btns').querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');view=btn.getAttribute('data-view');draw();
+    });
+  });
+  draw();
+}
+window.__tools.push(initT9);
+
+/* ===== TOOL 10 · NOVO STOCK-PRICE JOURNEY ===== */
+function initT10(){
+  var c=CV('t10canvas'),idx=0;
+  var ev=[
+    {date:'1978',x:1978.5,p:300,t:'Eurobond & London listing',d:'Morgan Grenfell underwrites a $20M convertible eurobond and Novo lists on the London Stock Exchange — raising long-term capital unavailable in Denmark and beginning to dissolve the information barrier.',m:'Foreign ownership: ~0%'},
+    {date:'Early 1979',x:1979.15,p:220,t:'Dilution backlash',d:'Danish investors react badly to the bond\u2019s conversion right, fearing dilution. The share price slides from about Dkr300 to Dkr220 — internationalization briefly RAISED the cost of capital.',m:'Price: Dkr220 · sentiment negative'},
+    {date:'Mid 1979',x:1979.6,p:300,t:'Biotech boom & recovery',d:'The Genentech and Cetus IPOs ignite U.S. interest in biotechnology. Sophisticated American investors buy Novo through London, and the price recovers to Dkr300 by midsummer.',m:'Price: Dkr300 · U.S. buying begins'},
+    {date:'Late 1980',x:1980.9,p:600,t:'Foreign snowball',d:'Foreign interest snowballs. By the end of 1980 the price reaches Dkr600 and foreign ownership jumps from almost nothing to roughly 30%. Novo\u2019s P/E rises toward global-peer levels.',m:'Foreign ownership: ~30% · P/E ≈ 16'},
+    {date:'1981 peak',x:1981.25,p:1500,t:'Preparing the NYSE issue',d:'With Goldman Sachs, Novo prepares an SEC-registered U.S. share offering and NYSE listing. Foreign buying drives the price past Dkr1500 (settling near Dkr1400); foreign ownership tops 50%.',m:'Foreign ownership: >50% · price > Dkr1500'},
+    {date:'May 1981',x:1981.55,p:1400,t:'Directed U.S. share issue',d:'A $61M U.S. share issue is announced. Copenhagen drops 156 points (~10%) on the news, but New York instantly recovers the loss — direct proof the Danish market had been segmented.',m:'$61M raised · Copenhagen −10%, NY recovers'}
+  ];
+  function draw(){
+    var e=ev[idx];
+    $('t10date').textContent=e.date;$('t10price').textContent='Dkr '+e.p;
+    $('t10title').textContent=e.t;$('t10desc').textContent=e.d;$('t10meta').textContent=e.m;
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=46,y0=20,x1=w-18,y1=h-42,xMin=1978.2,xMax=1981.9,pMax=1600;
+    grid(ctx,x0,y0,x1,y1,pMax,4,'');
+    function X(xx){return x0+(x1-x0)*((xx-xMin)/(xMax-xMin));}
+    function Y(p){return y1-(y1-y0)*(p/pMax);}
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.font='11px system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.45)';
+    [1978,1979,1980,1981].forEach(function(yr){ctx.fillText(yr,X(yr+0.0),y1+7);});
+    // area + line
+    ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.beginPath();
+    ev.forEach(function(p,i){var xx=X(p.x),yy=Y(p.p);if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);});ctx.stroke();
+    // dots
+    ev.forEach(function(p,i){
+      var xx=X(p.x),yy=Y(p.p),on=(i===idx);
+      ctx.fillStyle=on?'#fff':'rgba(255,194,60,.85)';ctx.beginPath();ctx.arc(xx,yy,on?8:5,0,7);ctx.fill();
+      if(on){ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.beginPath();ctx.arc(xx,yy,8,0,7);ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('Dkr'+p.p,xx,yy-12);}
+    });
+  }
+  $('t10prev').addEventListener('click',function(){idx=(idx-1+ev.length)%ev.length;draw();});
+  $('t10next').addEventListener('click',function(){idx=(idx+1)%ev.length;draw();});
+  draw();
+}
+window.__tools.push(initT10);
+
+/* ===== TOOL 11 · ARAMCO YIELD COMPARATOR ===== */
+function initT11(){
+  var c=CV('t11canvas'),mat='10';
+  var data=[
+    {n:'Saudi Electricity',y:[3.41,4.05],cat:'sov'},
+    {n:'Saudi Arabia',y:[3.10,3.79],cat:'sov'},
+    {n:'Saudi Aramco',y:[3.27,3.77],cat:'aramco'},
+    {n:'BP',y:[3.05,3.40],cat:'oil'},
+    {n:'Shell',y:[2.78,3.16],cat:'oil'},
+    {n:'Exxon',y:[2.56,null],cat:'oil'}
+  ];
+  var col={sov:C.azureSoft,aramco:C.gold,oil:C.greensoft};
+  function val(d){return d.y[mat==='5'?0:1];}
+  function draw(){
+    var mi=mat==='5'?0:1;
+    var aramco=3.27, sov=3.10, bp=3.05;
+    if(mi===1){aramco=3.77;sov=3.79;bp=3.40;}
+    $('t11vsov').textContent=(aramco-sov>=0?'+':'')+(aramco-sov).toFixed(2)+'%';
+    $('t11voil').textContent=(aramco-bp>=0?'+':'')+(aramco-bp).toFixed(2)+'%';
+    var rs=$('t11vsov');rs.style.color=(aramco-sov)<0?C.good:C.azure;
+    var ctx=c.ctx,w=c.w,h=c.h;ctx.clearRect(0,0,w,h);
+    var x0=40,y0=22,x1=w-16,y1=h-52,vMax=4.5;
+    grid(ctx,x0,y0,x1,y1,vMax,3,'%');
+    function Y(v){return y1-(y1-y0)*(v/vMax);}
+    var shown=data.filter(function(d){return val(d)!=null;});
+    var n=shown.length,slot=(x1-x0)/n,bw=Math.min(64,slot*0.58);
+    shown.forEach(function(d,i){
+      var v=val(d),cx=x0+slot*(i+0.5),isA=d.cat==='aramco';
+      ctx.fillStyle=col[d.cat];rr(ctx,cx-bw/2,Y(v),bw,y1-Y(v),5);ctx.fill();
+      if(isA){ctx.strokeStyle='#fff';ctx.lineWidth=2;rr(ctx,cx-bw/2,Y(v),bw,y1-Y(v),5);ctx.stroke();}
+      ctx.fillStyle=isA?C.gold:'#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+      ctx.fillText(v.toFixed(2),cx,Y(v)-4);
+      ctx.save();ctx.translate(cx,y1+8);ctx.rotate(-0.42);
+      ctx.fillStyle=isA?'#fff':'rgba(255,255,255,.7)';ctx.font=(isA?'bold ':'')+'10.5px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+      ctx.fillText(d.n,0,0);ctx.restore();
+    });
+    // sovereign reference line
+    var sy=Y(sov);ctx.strokeStyle='rgba(110,120,224,.6)';ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,sy);ctx.lineTo(x1,sy);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.azureSoft;ctx.font='10px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('sovereign '+sov.toFixed(2)+'%',x1,sy-3);
+  }
+  $('t11btns').querySelectorAll('button').forEach(function(btn){
+    if(btn.getAttribute('data-mat')===mat)btn.classList.add('on');else btn.classList.remove('on');
+    btn.addEventListener('click',function(){
+      $('t11btns').querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+      btn.classList.add('on');mat=btn.getAttribute('data-mat');draw();
+    });
+  });
+  draw();
+}
+window.__tools.push(initT11);
+
+/* ===== TOOL 12 · KEY-TERM FLASHCARDS ===== */
+function initT12(){
+  var cards=[
+    {t:'Weighted Average Cost of Capital (WACC)',d:'The proportionally weighted blend of a firm\u2019s after-tax costs of equity and debt — the minimum return new investments must earn.'},
+    {t:'Capital Asset Pricing Model (CAPM)',d:'Prices an asset\u2019s required return from its systematic risk: k_e = k_rf + β(k_m − k_rf).'},
+    {t:'International CAPM (ICAPM)',d:'A CAPM that redefines the relevant market as a global portfolio and recomputes the firm\u2019s beta against it.'},
+    {t:'Systematic risk',d:'The risk of the market itself — the portion of total risk that diversification cannot remove.'},
+    {t:'Unsystematic risk',d:'Firm-specific risk that can be eliminated by holding a diversified portfolio.'},
+    {t:'Beta (β)',d:'A measure of systematic risk: the correlation with the market times relative volatility, ρ(σ_j/σ_m).'},
+    {t:'Equity risk premium',d:'The extra return investors demand for holding equities over and above the risk-free rate, (k_m − k_rf).'},
+    {t:'Cost of capital',d:'The market-rate weighted-average cost of raising a firm\u2019s equity and debt — its WACC.'},
+    {t:'Market liquidity',d:'The degree to which a firm can issue a new security without depressing its existing market price.'},
+    {t:'Market segmentation',d:'A market is segmented when comparable-risk securities require a different return there than in other markets.'},
+    {t:'Cross-listing',d:'Listing a company\u2019s shares on two or more stock exchanges to widen its investor base and liquidity.'},
+    {t:'Eurobond',d:'A bond originally sold outside the country in whose currency it is denominated (e.g., a dollar bond sold in Europe).'},
+    {t:'Directed public share issue',d:'A share offering aimed at investors in a single target country, and usually underwritten there.'},
+    {t:'Sovereign spread',d:'The yield a government pays on foreign-currency debt above a comparable U.S. Treasury — a credit-quality gauge.'},
+    {t:'Hurdle rate',d:'The minimum acceptable rate of return on a new project, generally based on the firm\u2019s cost of capital.'}
+  ];
+  var order=cards.map(function(_,i){return i;}),pos=0,flipped=false;
+  var card=$('t12card'),term=$('t12term'),def=$('t12def'),side=$('t12side'),count=$('t12count');
+  function render(){
+    var card0=cards[order[pos]];
+    count.textContent=(pos+1)+' / '+cards.length;
+    if(flipped){side.textContent='DEFINITION';term.style.display='none';def.style.display='block';def.textContent=card0.d;}
+    else{side.textContent='TERM';term.style.display='block';term.textContent=card0.t;def.style.display='none';}
+  }
+  card.addEventListener('click',function(){flipped=!flipped;render();});
+  $('t12prev').addEventListener('click',function(){pos=(pos-1+cards.length)%cards.length;flipped=false;render();});
+  $('t12next').addEventListener('click',function(){pos=(pos+1)%cards.length;flipped=false;render();});
+  $('t12shuffle').addEventListener('click',function(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=order[i];order[i]=order[j];order[j]=tmp;}pos=0;flipped=false;render();});
+  render();
+}
+window.__tools.push(initT12);
+})();
+
+/* ===== BOOT ALL ===== */
+window.addEventListener('load',function(){
+  if(window.__boot)window.__boot();
+  (window.__tools||[]).forEach(function(fn){try{fn();}catch(err){console.error('tool init error',err);}});
+});
+</script>
+</body>
+</html>
